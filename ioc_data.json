@@ -1,0 +1,464 @@
+{
+  "iocs": [
+    {
+      "id": 0,
+      "type": "domain",
+      "value": "malicious-c2-server.com",
+      "description": "主要C2服务器，用于远程控制",
+      "metadata": {}
+    },
+    {
+      "id": 1,
+      "type": "domain",
+      "value": "backup-c2-domain.net",
+      "description": "备用C2服务器",
+      "metadata": {}
+    },
+    {
+      "id": 2,
+      "type": "domain",
+      "value": "cdn-malicious-distribution.org",
+      "description": "恶意软件分发CDN",
+      "metadata": {}
+    },
+    {
+      "id": 3,
+      "type": "ip",
+      "value": "192.168.1.100",
+      "description": "C2服务器IP，位于已知恶意IP列表",
+      "metadata": {}
+    },
+    {
+      "id": 4,
+      "type": "ip",
+      "value": "10.0.0.55",
+      "description": "备用C2 IP",
+      "metadata": {}
+    },
+    {
+      "id": 5,
+      "type": "ip",
+      "value": "172.16.0.88",
+      "description": "分发服务器IP",
+      "metadata": {}
+    },
+    {
+      "id": 6,
+      "type": "ip",
+      "value": "203.0.113.42",
+      "description": "Tor出口节点IP",
+      "metadata": {}
+    },
+    {
+      "id": 7,
+      "type": "ip",
+      "value": "198.51.100.77",
+      "description": "代理服务器IP",
+      "metadata": {}
+    },
+    {
+      "id": 8,
+      "type": "hash",
+      "value": "a1b2c3d4e5f67890abcdef1234567890123456789abcdef0123456789abcdef",
+      "description": "Emotet主程序SHA256",
+      "metadata": {}
+    },
+    {
+      "id": 9,
+      "type": "hash",
+      "value": "b2c3d4e5f67890abcdef1234567890123456789abcdef0123456789abcde0",
+      "description": "Emotet加载器DLL",
+      "metadata": {}
+    },
+    {
+      "id": 10,
+      "type": "hash",
+      "value": "c3d4e5f67890abcdef1234567890123456789abcdef0123456789abcdef1",
+      "description": "TrickBot银行木马",
+      "metadata": {}
+    },
+    {
+      "id": 11,
+      "type": "hash",
+      "value": "d4e5f67890abcdef1234567890123456789abcdef0123456789abcdef2",
+      "description": "勒索软件加密器",
+      "metadata": {}
+    },
+    {
+      "id": 12,
+      "type": "hash",
+      "value": "e5f67890abcdef1234567890123456789abcdef0123456789abcdef3",
+      "description": "信息窃取模块",
+      "metadata": {}
+    },
+    {
+      "id": 13,
+      "type": "hash",
+      "value": "f67890abcdef1234567890123456789abcdef0123456789abcdef4",
+      "description": "键盘记录器",
+      "metadata": {}
+    },
+    {
+      "id": 14,
+      "type": "hash",
+      "value": "7890abcdef1234567890123456789abcdef0123456789abcdef5",
+      "description": "持久化模块",
+      "metadata": {}
+    },
+    {
+      "id": 15,
+      "type": "hash",
+      "value": "890abcdef1234567890123456789abcdef0123456789abcdef6",
+      "description": "凭据窃取工具",
+      "metadata": {}
+    },
+    {
+      "id": 16,
+      "type": "email",
+      "value": "admin@malicious-c2-server.com",
+      "description": "C2管理邮箱",
+      "metadata": {}
+    },
+    {
+      "id": 17,
+      "type": "email",
+      "value": "phishing@fake-bank-notice.com",
+      "description": "钓鱼邮件发送者",
+      "metadata": {}
+    },
+    {
+      "id": 18,
+      "type": "email",
+      "value": "support@legitimate-looking.org",
+      "description": "伪装的合法支持邮箱",
+      "metadata": {}
+    },
+    {
+      "id": 19,
+      "type": "email",
+      "value": "hr@company-phishing.com",
+      "description": "HR钓鱼邮件",
+      "metadata": {}
+    },
+    {
+      "id": 20,
+      "type": "email",
+      "value": "it-security@internal-alert.net",
+      "description": "IT安全钓鱼邮件",
+      "metadata": {}
+    },
+    {
+      "id": 21,
+      "type": "url",
+      "value": "https://malicious-c2-server.com/control",
+      "description": "C2控制端点",
+      "metadata": {}
+    },
+    {
+      "id": 22,
+      "type": "url",
+      "value": "https://cdn-malicious-distribution.org/download/payload.exe",
+      "description": "恶意软件下载URL",
+      "metadata": {}
+    },
+    {
+      "id": 23,
+      "type": "url",
+      "value": "http://phishing-login.fake-bank.com/verify",
+      "description": "银行钓鱼登录页",
+      "metadata": {}
+    },
+    {
+      "id": 24,
+      "type": "url",
+      "value": "https://backup-c2-domain.net/heartbeat",
+      "description": "心跳检查端点",
+      "metadata": {}
+    },
+    {
+      "id": 25,
+      "type": "url",
+      "value": "ftp://192.168.1.100/exfiltrate",
+      "description": "数据外泄FTP端点",
+      "metadata": {}
+    },
+    {
+      "id": 26,
+      "type": "asn",
+      "value": "AS12345",
+      "description": "恶意ASN，已知用于网络攻击",
+      "metadata": {}
+    },
+    {
+      "id": 27,
+      "type": "asn",
+      "value": "AS67890",
+      "description": "可疑ASN",
+      "metadata": {}
+    },
+    {
+      "id": 28,
+      "type": "country",
+      "value": "CN",
+      "description": "中国",
+      "metadata": {}
+    },
+    {
+      "id": 29,
+      "type": "country",
+      "value": "RU",
+      "description": "俄罗斯",
+      "metadata": {}
+    },
+    {
+      "id": 30,
+      "type": "country",
+      "value": "US",
+      "description": "美国",
+      "metadata": {}
+    },
+    {
+      "id": 31,
+      "type": "country",
+      "value": "NL",
+      "description": "荷兰",
+      "metadata": {}
+    }
+  ],
+  "relations": [
+    {
+      "source": 0,
+      "target": 3,
+      "type": "resolves_to",
+      "description": "主域名解析到主要C2 IP"
+    },
+    {
+      "source": 1,
+      "target": 4,
+      "type": "resolves_to",
+      "description": "备用域名解析到备用C2 IP"
+    },
+    {
+      "source": 2,
+      "target": 5,
+      "type": "resolves_to",
+      "description": "CDN域名解析到分发服务器IP"
+    },
+    {
+      "source": 3,
+      "target": 26,
+      "type": "belongs_to_asn",
+      "description": "IP属于恶意ASN"
+    },
+    {
+      "source": 4,
+      "target": 26,
+      "type": "belongs_to_asn",
+      "description": "IP属于相同恶意ASN"
+    },
+    {
+      "source": 5,
+      "target": 27,
+      "type": "belongs_to_asn",
+      "description": "分发IP属于可疑ASN"
+    },
+    {
+      "source": 6,
+      "target": 26,
+      "type": "belongs_to_asn",
+      "description": "Tor出口属于相同ASN"
+    },
+    {
+      "source": 7,
+      "target": 27,
+      "type": "belongs_to_asn",
+      "description": "代理IP属于可疑ASN"
+    },
+    {
+      "source": 26,
+      "target": 29,
+      "type": "located_in",
+      "description": "恶意ASN位于俄罗斯"
+    },
+    {
+      "source": 27,
+      "target": 31,
+      "type": "located_in",
+      "description": "可疑ASN位于荷兰"
+    },
+    {
+      "source": 8,
+      "target": 3,
+      "type": "c2_server",
+      "description": "Emotet主程序连接到此C2"
+    },
+    {
+      "source": 8,
+      "target": 4,
+      "type": "c2_server",
+      "description": "备用C2连接"
+    },
+    {
+      "source": 9,
+      "target": 0,
+      "type": "downloaded_from",
+      "description": "DLL从主域名下载"
+    },
+    {
+      "source": 10,
+      "target": 3,
+      "type": "communicates_with",
+      "description": "TrickBot与C2通信"
+    },
+    {
+      "source": 11,
+      "target": 0,
+      "type": "c2_server",
+      "description": "勒索软件使用此C2"
+    },
+    {
+      "source": 12,
+      "target": 3,
+      "type": "uploaded_to",
+      "description": "窃取的数据上传到此IP"
+    },
+    {
+      "source": 13,
+      "target": 1,
+      "type": "communicates_with",
+      "description": "键盘记录器与备用C2通信"
+    },
+    {
+      "source": 14,
+      "target": 0,
+      "type": "drops",
+      "description": "持久化模块由主C2释放"
+    },
+    {
+      "source": 15,
+      "target": 6,
+      "type": "connected_to",
+      "description": "凭据工具通过Tor连接"
+    },
+    {
+      "source": 21,
+      "target": 0,
+      "type": "hosted_on",
+      "description": "控制端点托管在主域名"
+    },
+    {
+      "source": 22,
+      "target": 2,
+      "type": "hosted_on",
+      "description": "下载URL托管在CDN域名"
+    },
+    {
+      "source": 24,
+      "target": 1,
+      "type": "hosted_on",
+      "description": "心跳端点托管在备用域名"
+    },
+    {
+      "source": 25,
+      "target": 3,
+      "type": "hosted_on",
+      "description": "FTP端点在C2 IP"
+    },
+    {
+      "source": 16,
+      "target": 0,
+      "type": "registered_by",
+      "description": "管理员邮箱注册了主域名"
+    },
+    {
+      "source": 17,
+      "target": 0,
+      "type": "communicates_with",
+      "description": "钓鱼邮箱与C2通信"
+    },
+    {
+      "source": 18,
+      "target": 2,
+      "type": "communicates_with",
+      "description": "伪装邮箱与CDN通信"
+    },
+    {
+      "source": 19,
+      "target": 1,
+      "type": "communicates_with",
+      "description": "HR钓鱼邮箱与备用C2通信"
+    },
+    {
+      "source": 20,
+      "target": 3,
+      "type": "connected_to",
+      "description": "IT钓鱼邮箱连接到C2 IP"
+    },
+    {
+      "source": 8,
+      "target": 9,
+      "type": "drops",
+      "description": "主程序释放加载器DLL"
+    },
+    {
+      "source": 9,
+      "target": 10,
+      "type": "drops",
+      "description": "加载器释放TrickBot"
+    },
+    {
+      "source": 10,
+      "target": 11,
+      "type": "drops",
+      "description": "TrickBot释放勒索软件"
+    },
+    {
+      "source": 10,
+      "target": 12,
+      "type": "drops",
+      "description": "TrickBot释放信息窃取模块"
+    },
+    {
+      "source": 10,
+      "target": 13,
+      "type": "drops",
+      "description": "TrickBot释放键盘记录器"
+    },
+    {
+      "source": 10,
+      "target": 14,
+      "type": "drops",
+      "description": "TrickBot释放持久化模块"
+    },
+    {
+      "source": 10,
+      "target": 15,
+      "type": "drops",
+      "description": "TrickBot释放凭据工具"
+    },
+    {
+      "source": 6,
+      "target": 7,
+      "type": "connected_to",
+      "description": "Tor出口通过代理连接"
+    },
+    {
+      "source": 7,
+      "target": 3,
+      "type": "communicates_with",
+      "description": "代理与主C2通信"
+    },
+    {
+      "source": 8,
+      "target": 22,
+      "type": "downloaded_from",
+      "description": "主程序从CDN下载"
+    },
+    {
+      "source": 22,
+      "target": 5,
+      "type": "hosted_on",
+      "description": "下载URL托管在分发服务器"
+    }
+  ]
+}
