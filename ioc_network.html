@@ -294,7 +294,7 @@
             <span>📊 节点数: <strong>29</strong></span>
             <span>🔗 连接数: <strong>39</strong></span>
             <span>⭐ 核心节点: <strong>5</strong></span>
-            <span>🕐 生成时间: <strong>2026-05-02 18:50:05</strong></span>
+            <span>🕐 生成时间: <strong>2026-05-02 19:17:57</strong></span>
             <span style="color: #2ED573;">✓ 已过滤孤立节点</span>
         </div>
     </div>
@@ -343,57 +343,74 @@
             </div>
             
             <div class="section">
-                <h3>🔷 节点形状说明</h3>
-                <div class="shape-legend">
-                    <div class="shape-example">
-                        <div class="shape-circle"></div>
+                <h3>🎯 节点类型图标说明</h3>
+                <div class="legend-grid">
+                    <div class="legend-item">
+                        <span style="font-size: 18px;">🌐</span>
+                        <span style="font-size: 12px;"><strong>domain</strong> (域名)</span>
                     </div>
-                    <span style="font-size: 12px;"><strong>圆形</strong>: 网络相关 (域名、IP、网址)</span>
+                    <div class="legend-item">
+                        <span style="font-size: 18px;">📡</span>
+                        <span style="font-size: 12px;"><strong>ip</strong> (IP地址)</span>
+                    </div>
+                    <div class="legend-item">
+                        <span style="font-size: 18px;">📄</span>
+                        <span style="font-size: 12px;"><strong>hash</strong> (哈希值)</span>
+                    </div>
+                    <div class="legend-item">
+                        <span style="font-size: 18px;">📧</span>
+                        <span style="font-size: 12px;"><strong>email</strong> (邮箱)</span>
+                    </div>
+                    <div class="legend-item">
+                        <span style="font-size: 18px;">🔗</span>
+                        <span style="font-size: 12px;"><strong>url</strong> (网址)</span>
+                    </div>
+                    <div class="legend-item">
+                        <span style="font-size: 18px;">🏢</span>
+                        <span style="font-size: 12px;"><strong>asn</strong> (自治系统号)</span>
+                    </div>
+                    <div class="legend-item">
+                        <span style="font-size: 18px;">🌍</span>
+                        <span style="font-size: 12px;"><strong>country</strong> (国家)</span>
+                    </div>
                 </div>
-                <div class="shape-legend">
-                    <div class="shape-example">
-                        <div class="shape-square"></div>
-                    </div>
-                    <span style="font-size: 12px;"><strong>方形</strong>: 文件/哈希 (样本、模块)</span>
-                </div>
-                <div class="shape-legend">
-                    <div class="shape-example">
-                        <div class="shape-diamond"></div>
-                    </div>
-                    <span style="font-size: 12px;"><strong>菱形</strong>: 身份/位置 (邮箱、ASN、国家)</span>
+                <div style="margin-top: 10px; padding: 8px; background-color: rgba(255, 215, 0, 0.1); border: 1px solid #FFD700; border-radius: 4px;">
+                    <span style="font-size: 12px; color: #B8860B;">
+                        <strong>✨ 核心节点</strong>: 金色光晕 + 较大尺寸 + 加粗边框
+                    </span>
                 </div>
             </div>
             
             <div class="section">
-                <h3>🎨 IOC类型图例</h3>
+                <h3>🎨 IOC类型颜色</h3>
                 <div class="legend-grid">
                     <div class="legend-item">
                         <div class="legend-color" style="background-color: #FF4757;"></div>
-                        <span>domain (域名)</span>
+                        <span>域名</span>
                     </div>
                     <div class="legend-item">
                         <div class="legend-color" style="background-color: #2ED573;"></div>
-                        <span>ip (IP地址)</span>
+                        <span>IP地址</span>
                     </div>
                     <div class="legend-item">
                         <div class="legend-color" style="background-color: #3742FA;"></div>
-                        <span>hash (哈希值)</span>
+                        <span>哈希值</span>
                     </div>
                     <div class="legend-item">
                         <div class="legend-color" style="background-color: #FF6B81;"></div>
-                        <span>email (邮箱)</span>
+                        <span>邮箱</span>
                     </div>
                     <div class="legend-item">
                         <div class="legend-color" style="background-color: #FFA502;"></div>
-                        <span>url (网址)</span>
+                        <span>网址</span>
                     </div>
                     <div class="legend-item">
                         <div class="legend-color" style="background-color: #26de81;"></div>
-                        <span>asn (自治系统号)</span>
+                        <span>ASN</span>
                     </div>
                     <div class="legend-item">
                         <div class="legend-color" style="background-color: #4B7BEC;"></div>
-                        <span>country (国家)</span>
+                        <span>国家</span>
                     </div>
                 </div>
             </div>
@@ -438,7 +455,7 @@
         var nodesData = [
   {
     "id": 0,
-    "label": "malicious-c2-server.com",
+    "label": "🌐 malicious-c2-server.com",
     "title": "<b>类型:</b> 域名 (domain)<br><b>值:</b> malicious-c2-server.com<br><b>描述:</b> 主要C2服务器，用于远程控制<br><b>连接数:</b> 7<br><span style=\"color: #FF4757;\"><b>⚠ 核心节点</b></span>",
     "color": {
       "border": "#FFD700",
@@ -453,10 +470,16 @@
       }
     },
     "shape": "dot",
-    "size": 89,
+    "size": 133,
     "borderWidth": 5,
     "borderWidthSelected": 7,
-    "shadow": true,
+    "shadow": {
+      "enabled": true,
+      "color": "rgba(255, 215, 0, 0.6)",
+      "size": 25,
+      "x": 0,
+      "y": 0
+    },
     "font": {
       "size": 13,
       "color": "#2C3E50",
@@ -467,7 +490,7 @@
   },
   {
     "id": 1,
-    "label": "backup-c2-domain.net",
+    "label": "🌐 backup-c2-domain.net",
     "title": "<b>类型:</b> 域名 (domain)<br><b>值:</b> backup-c2-domain.net<br><b>描述:</b> 备用C2服务器<br><b>连接数:</b> 4<br><span style=\"color: #FF4757;\"><b>⚠ 核心节点</b></span>",
     "color": {
       "border": "#FFD700",
@@ -482,10 +505,16 @@
       }
     },
     "shape": "dot",
-    "size": 65,
+    "size": 97,
     "borderWidth": 5,
     "borderWidthSelected": 7,
-    "shadow": true,
+    "shadow": {
+      "enabled": true,
+      "color": "rgba(255, 215, 0, 0.6)",
+      "size": 25,
+      "x": 0,
+      "y": 0
+    },
     "font": {
       "size": 13,
       "color": "#2C3E50",
@@ -496,7 +525,7 @@
   },
   {
     "id": 2,
-    "label": "cdn-malicious-distribution.org",
+    "label": "🌐 cdn-malicious-distribution.org",
     "title": "<b>类型:</b> 域名 (domain)<br><b>值:</b> cdn-malicious-distribution.org<br><b>描述:</b> 恶意软件分发CDN<br><b>连接数:</b> 3",
     "color": {
       "border": "#2C3E50",
@@ -514,7 +543,13 @@
     "size": 43,
     "borderWidth": 2,
     "borderWidthSelected": 4,
-    "shadow": false,
+    "shadow": {
+      "enabled": false,
+      "color": "rgba(0, 0, 0, 0.2)",
+      "size": 8,
+      "x": 3,
+      "y": 3
+    },
     "font": {
       "size": 12,
       "color": "#2C3E50"
@@ -524,7 +559,7 @@
   },
   {
     "id": 3,
-    "label": "192.168.1.100",
+    "label": "📡 192.168.1.100",
     "title": "<b>类型:</b> IP地址 (ip)<br><b>值:</b> 192.168.1.100<br><b>描述:</b> C2服务器IP，位于已知恶意IP列表<br><b>连接数:</b> 8<br><span style=\"color: #FF4757;\"><b>⚠ 核心节点</b></span>",
     "color": {
       "border": "#FFD700",
@@ -539,10 +574,16 @@
       }
     },
     "shape": "dot",
-    "size": 97,
+    "size": 145,
     "borderWidth": 5,
     "borderWidthSelected": 7,
-    "shadow": true,
+    "shadow": {
+      "enabled": true,
+      "color": "rgba(255, 215, 0, 0.6)",
+      "size": 25,
+      "x": 0,
+      "y": 0
+    },
     "font": {
       "size": 13,
       "color": "#2C3E50",
@@ -553,7 +594,7 @@
   },
   {
     "id": 4,
-    "label": "10.0.0.55",
+    "label": "📡 10.0.0.55",
     "title": "<b>类型:</b> IP地址 (ip)<br><b>值:</b> 10.0.0.55<br><b>描述:</b> 备用C2 IP<br><b>连接数:</b> 3",
     "color": {
       "border": "#2C3E50",
@@ -571,7 +612,13 @@
     "size": 43,
     "borderWidth": 2,
     "borderWidthSelected": 4,
-    "shadow": false,
+    "shadow": {
+      "enabled": false,
+      "color": "rgba(0, 0, 0, 0.2)",
+      "size": 8,
+      "x": 3,
+      "y": 3
+    },
     "font": {
       "size": 12,
       "color": "#2C3E50"
@@ -581,7 +628,7 @@
   },
   {
     "id": 5,
-    "label": "172.16.0.88",
+    "label": "📡 172.16.0.88",
     "title": "<b>类型:</b> IP地址 (ip)<br><b>值:</b> 172.16.0.88<br><b>描述:</b> 分发服务器IP<br><b>连接数:</b> 3",
     "color": {
       "border": "#2C3E50",
@@ -599,7 +646,13 @@
     "size": 43,
     "borderWidth": 2,
     "borderWidthSelected": 4,
-    "shadow": false,
+    "shadow": {
+      "enabled": false,
+      "color": "rgba(0, 0, 0, 0.2)",
+      "size": 8,
+      "x": 3,
+      "y": 3
+    },
     "font": {
       "size": 12,
       "color": "#2C3E50"
@@ -609,7 +662,7 @@
   },
   {
     "id": 6,
-    "label": "203.0.113.42",
+    "label": "📡 203.0.113.42",
     "title": "<b>类型:</b> IP地址 (ip)<br><b>值:</b> 203.0.113.42<br><b>描述:</b> Tor出口节点IP<br><b>连接数:</b> 3",
     "color": {
       "border": "#2C3E50",
@@ -627,7 +680,13 @@
     "size": 43,
     "borderWidth": 2,
     "borderWidthSelected": 4,
-    "shadow": false,
+    "shadow": {
+      "enabled": false,
+      "color": "rgba(0, 0, 0, 0.2)",
+      "size": 8,
+      "x": 3,
+      "y": 3
+    },
     "font": {
       "size": 12,
       "color": "#2C3E50"
@@ -637,7 +696,7 @@
   },
   {
     "id": 7,
-    "label": "198.51.100.77",
+    "label": "📡 198.51.100.77",
     "title": "<b>类型:</b> IP地址 (ip)<br><b>值:</b> 198.51.100.77<br><b>描述:</b> 代理服务器IP<br><b>连接数:</b> 3",
     "color": {
       "border": "#2C3E50",
@@ -655,7 +714,13 @@
     "size": 43,
     "borderWidth": 2,
     "borderWidthSelected": 4,
-    "shadow": false,
+    "shadow": {
+      "enabled": false,
+      "color": "rgba(0, 0, 0, 0.2)",
+      "size": 8,
+      "x": 3,
+      "y": 3
+    },
     "font": {
       "size": 12,
       "color": "#2C3E50"
@@ -665,7 +730,7 @@
   },
   {
     "id": 8,
-    "label": "a1b2c3d4e5f67890abcdef1234567890123456789abcdef0123456789abcdef",
+    "label": "📄 a1b2c3d4e5f67890abcdef1234567890123456789abcdef0123456789abcdef",
     "title": "<b>类型:</b> 哈希值 (hash)<br><b>值:</b> a1b2c3d4e5f67890abcdef1234567890123456789abcdef0123456789abcdef<br><b>描述:</b> Emotet主程序SHA256<br><b>连接数:</b> 4<br><span style=\"color: #FF4757;\"><b>⚠ 核心节点</b></span>",
     "color": {
       "border": "#FFD700",
@@ -680,10 +745,16 @@
       }
     },
     "shape": "square",
-    "size": 65,
+    "size": 97,
     "borderWidth": 5,
     "borderWidthSelected": 7,
-    "shadow": true,
+    "shadow": {
+      "enabled": true,
+      "color": "rgba(255, 215, 0, 0.6)",
+      "size": 25,
+      "x": 0,
+      "y": 0
+    },
     "font": {
       "size": 13,
       "color": "#2C3E50",
@@ -694,7 +765,7 @@
   },
   {
     "id": 9,
-    "label": "b2c3d4e5f67890abcdef1234567890123456789abcdef0123456789abcde0",
+    "label": "📄 b2c3d4e5f67890abcdef1234567890123456789abcdef0123456789abcde0",
     "title": "<b>类型:</b> 哈希值 (hash)<br><b>值:</b> b2c3d4e5f67890abcdef1234567890123456789abcdef0123456789abcde0<br><b>描述:</b> Emotet加载器DLL<br><b>连接数:</b> 3",
     "color": {
       "border": "#2C3E50",
@@ -712,7 +783,13 @@
     "size": 43,
     "borderWidth": 2,
     "borderWidthSelected": 4,
-    "shadow": false,
+    "shadow": {
+      "enabled": false,
+      "color": "rgba(0, 0, 0, 0.2)",
+      "size": 8,
+      "x": 3,
+      "y": 3
+    },
     "font": {
       "size": 12,
       "color": "#2C3E50"
@@ -722,7 +799,7 @@
   },
   {
     "id": 10,
-    "label": "c3d4e5f67890abcdef1234567890123456789abcdef0123456789abcdef1",
+    "label": "📄 c3d4e5f67890abcdef1234567890123456789abcdef0123456789abcdef1",
     "title": "<b>类型:</b> 哈希值 (hash)<br><b>值:</b> c3d4e5f67890abcdef1234567890123456789abcdef0123456789abcdef1<br><b>描述:</b> TrickBot银行木马<br><b>连接数:</b> 7<br><span style=\"color: #FF4757;\"><b>⚠ 核心节点</b></span>",
     "color": {
       "border": "#FFD700",
@@ -737,10 +814,16 @@
       }
     },
     "shape": "square",
-    "size": 89,
+    "size": 133,
     "borderWidth": 5,
     "borderWidthSelected": 7,
-    "shadow": true,
+    "shadow": {
+      "enabled": true,
+      "color": "rgba(255, 215, 0, 0.6)",
+      "size": 25,
+      "x": 0,
+      "y": 0
+    },
     "font": {
       "size": 13,
       "color": "#2C3E50",
@@ -751,7 +834,7 @@
   },
   {
     "id": 11,
-    "label": "d4e5f67890abcdef1234567890123456789abcdef0123456789abcdef2",
+    "label": "📄 d4e5f67890abcdef1234567890123456789abcdef0123456789abcdef2",
     "title": "<b>类型:</b> 哈希值 (hash)<br><b>值:</b> d4e5f67890abcdef1234567890123456789abcdef0123456789abcdef2<br><b>描述:</b> 勒索软件加密器<br><b>连接数:</b> 2",
     "color": {
       "border": "#2C3E50",
@@ -769,7 +852,13 @@
     "size": 37,
     "borderWidth": 2,
     "borderWidthSelected": 4,
-    "shadow": false,
+    "shadow": {
+      "enabled": false,
+      "color": "rgba(0, 0, 0, 0.2)",
+      "size": 8,
+      "x": 3,
+      "y": 3
+    },
     "font": {
       "size": 12,
       "color": "#2C3E50"
@@ -779,7 +868,7 @@
   },
   {
     "id": 12,
-    "label": "e5f67890abcdef1234567890123456789abcdef0123456789abcdef3",
+    "label": "📄 e5f67890abcdef1234567890123456789abcdef0123456789abcdef3",
     "title": "<b>类型:</b> 哈希值 (hash)<br><b>值:</b> e5f67890abcdef1234567890123456789abcdef0123456789abcdef3<br><b>描述:</b> 信息窃取模块<br><b>连接数:</b> 2",
     "color": {
       "border": "#2C3E50",
@@ -797,7 +886,13 @@
     "size": 37,
     "borderWidth": 2,
     "borderWidthSelected": 4,
-    "shadow": false,
+    "shadow": {
+      "enabled": false,
+      "color": "rgba(0, 0, 0, 0.2)",
+      "size": 8,
+      "x": 3,
+      "y": 3
+    },
     "font": {
       "size": 12,
       "color": "#2C3E50"
@@ -807,7 +902,7 @@
   },
   {
     "id": 13,
-    "label": "f67890abcdef1234567890123456789abcdef0123456789abcdef4",
+    "label": "📄 f67890abcdef1234567890123456789abcdef0123456789abcdef4",
     "title": "<b>类型:</b> 哈希值 (hash)<br><b>值:</b> f67890abcdef1234567890123456789abcdef0123456789abcdef4<br><b>描述:</b> 键盘记录器<br><b>连接数:</b> 2",
     "color": {
       "border": "#2C3E50",
@@ -825,7 +920,13 @@
     "size": 37,
     "borderWidth": 2,
     "borderWidthSelected": 4,
-    "shadow": false,
+    "shadow": {
+      "enabled": false,
+      "color": "rgba(0, 0, 0, 0.2)",
+      "size": 8,
+      "x": 3,
+      "y": 3
+    },
     "font": {
       "size": 12,
       "color": "#2C3E50"
@@ -835,7 +936,7 @@
   },
   {
     "id": 14,
-    "label": "7890abcdef1234567890123456789abcdef0123456789abcdef5",
+    "label": "📄 7890abcdef1234567890123456789abcdef0123456789abcdef5",
     "title": "<b>类型:</b> 哈希值 (hash)<br><b>值:</b> 7890abcdef1234567890123456789abcdef0123456789abcdef5<br><b>描述:</b> 持久化模块<br><b>连接数:</b> 2",
     "color": {
       "border": "#2C3E50",
@@ -853,7 +954,13 @@
     "size": 37,
     "borderWidth": 2,
     "borderWidthSelected": 4,
-    "shadow": false,
+    "shadow": {
+      "enabled": false,
+      "color": "rgba(0, 0, 0, 0.2)",
+      "size": 8,
+      "x": 3,
+      "y": 3
+    },
     "font": {
       "size": 12,
       "color": "#2C3E50"
@@ -863,7 +970,7 @@
   },
   {
     "id": 15,
-    "label": "890abcdef1234567890123456789abcdef0123456789abcdef6",
+    "label": "📄 890abcdef1234567890123456789abcdef0123456789abcdef6",
     "title": "<b>类型:</b> 哈希值 (hash)<br><b>值:</b> 890abcdef1234567890123456789abcdef0123456789abcdef6<br><b>描述:</b> 凭据窃取工具<br><b>连接数:</b> 2",
     "color": {
       "border": "#2C3E50",
@@ -881,7 +988,13 @@
     "size": 37,
     "borderWidth": 2,
     "borderWidthSelected": 4,
-    "shadow": false,
+    "shadow": {
+      "enabled": false,
+      "color": "rgba(0, 0, 0, 0.2)",
+      "size": 8,
+      "x": 3,
+      "y": 3
+    },
     "font": {
       "size": 12,
       "color": "#2C3E50"
@@ -891,7 +1004,7 @@
   },
   {
     "id": 16,
-    "label": "admin@malicious-c2-server.com",
+    "label": "📧 admin@malicious-c2-server.com",
     "title": "<b>类型:</b> 邮箱 (email)<br><b>值:</b> admin@malicious-c2-server.com<br><b>描述:</b> C2管理邮箱<br><b>连接数:</b> 1",
     "color": {
       "border": "#2C3E50",
@@ -909,7 +1022,13 @@
     "size": 31,
     "borderWidth": 2,
     "borderWidthSelected": 4,
-    "shadow": false,
+    "shadow": {
+      "enabled": false,
+      "color": "rgba(0, 0, 0, 0.2)",
+      "size": 8,
+      "x": 3,
+      "y": 3
+    },
     "font": {
       "size": 12,
       "color": "#2C3E50"
@@ -919,7 +1038,7 @@
   },
   {
     "id": 17,
-    "label": "phishing@fake-bank-notice.com",
+    "label": "📧 phishing@fake-bank-notice.com",
     "title": "<b>类型:</b> 邮箱 (email)<br><b>值:</b> phishing@fake-bank-notice.com<br><b>描述:</b> 钓鱼邮件发送者<br><b>连接数:</b> 1",
     "color": {
       "border": "#2C3E50",
@@ -937,7 +1056,13 @@
     "size": 31,
     "borderWidth": 2,
     "borderWidthSelected": 4,
-    "shadow": false,
+    "shadow": {
+      "enabled": false,
+      "color": "rgba(0, 0, 0, 0.2)",
+      "size": 8,
+      "x": 3,
+      "y": 3
+    },
     "font": {
       "size": 12,
       "color": "#2C3E50"
@@ -947,7 +1072,7 @@
   },
   {
     "id": 18,
-    "label": "support@legitimate-looking.org",
+    "label": "📧 support@legitimate-looking.org",
     "title": "<b>类型:</b> 邮箱 (email)<br><b>值:</b> support@legitimate-looking.org<br><b>描述:</b> 伪装的合法支持邮箱<br><b>连接数:</b> 1",
     "color": {
       "border": "#2C3E50",
@@ -965,7 +1090,13 @@
     "size": 31,
     "borderWidth": 2,
     "borderWidthSelected": 4,
-    "shadow": false,
+    "shadow": {
+      "enabled": false,
+      "color": "rgba(0, 0, 0, 0.2)",
+      "size": 8,
+      "x": 3,
+      "y": 3
+    },
     "font": {
       "size": 12,
       "color": "#2C3E50"
@@ -975,7 +1106,7 @@
   },
   {
     "id": 19,
-    "label": "hr@company-phishing.com",
+    "label": "📧 hr@company-phishing.com",
     "title": "<b>类型:</b> 邮箱 (email)<br><b>值:</b> hr@company-phishing.com<br><b>描述:</b> HR钓鱼邮件<br><b>连接数:</b> 1",
     "color": {
       "border": "#2C3E50",
@@ -993,7 +1124,13 @@
     "size": 31,
     "borderWidth": 2,
     "borderWidthSelected": 4,
-    "shadow": false,
+    "shadow": {
+      "enabled": false,
+      "color": "rgba(0, 0, 0, 0.2)",
+      "size": 8,
+      "x": 3,
+      "y": 3
+    },
     "font": {
       "size": 12,
       "color": "#2C3E50"
@@ -1003,7 +1140,7 @@
   },
   {
     "id": 20,
-    "label": "it-security@internal-alert.net",
+    "label": "📧 it-security@internal-alert.net",
     "title": "<b>类型:</b> 邮箱 (email)<br><b>值:</b> it-security@internal-alert.net<br><b>描述:</b> IT安全钓鱼邮件<br><b>连接数:</b> 1",
     "color": {
       "border": "#2C3E50",
@@ -1021,7 +1158,13 @@
     "size": 31,
     "borderWidth": 2,
     "borderWidthSelected": 4,
-    "shadow": false,
+    "shadow": {
+      "enabled": false,
+      "color": "rgba(0, 0, 0, 0.2)",
+      "size": 8,
+      "x": 3,
+      "y": 3
+    },
     "font": {
       "size": 12,
       "color": "#2C3E50"
@@ -1031,7 +1174,7 @@
   },
   {
     "id": 21,
-    "label": "https://malicious-c2-server.com/control",
+    "label": "🔗 https://malicious-c2-server.com/control",
     "title": "<b>类型:</b> 网址 (url)<br><b>值:</b> https://malicious-c2-server.com/control<br><b>描述:</b> C2控制端点<br><b>连接数:</b> 1",
     "color": {
       "border": "#2C3E50",
@@ -1049,7 +1192,13 @@
     "size": 31,
     "borderWidth": 2,
     "borderWidthSelected": 4,
-    "shadow": false,
+    "shadow": {
+      "enabled": false,
+      "color": "rgba(0, 0, 0, 0.2)",
+      "size": 8,
+      "x": 3,
+      "y": 3
+    },
     "font": {
       "size": 12,
       "color": "#2C3E50"
@@ -1059,7 +1208,7 @@
   },
   {
     "id": 22,
-    "label": "https://cdn-malicious-distribution.org/download/payload.exe",
+    "label": "🔗 https://cdn-malicious-distribution.org/download/payload.exe",
     "title": "<b>类型:</b> 网址 (url)<br><b>值:</b> https://cdn-malicious-distribution.org/download/payload.exe<br><b>描述:</b> 恶意软件下载URL<br><b>连接数:</b> 3",
     "color": {
       "border": "#2C3E50",
@@ -1077,7 +1226,13 @@
     "size": 43,
     "borderWidth": 2,
     "borderWidthSelected": 4,
-    "shadow": false,
+    "shadow": {
+      "enabled": false,
+      "color": "rgba(0, 0, 0, 0.2)",
+      "size": 8,
+      "x": 3,
+      "y": 3
+    },
     "font": {
       "size": 12,
       "color": "#2C3E50"
@@ -1087,7 +1242,7 @@
   },
   {
     "id": 24,
-    "label": "https://backup-c2-domain.net/heartbeat",
+    "label": "🔗 https://backup-c2-domain.net/heartbeat",
     "title": "<b>类型:</b> 网址 (url)<br><b>值:</b> https://backup-c2-domain.net/heartbeat<br><b>描述:</b> 心跳检查端点<br><b>连接数:</b> 1",
     "color": {
       "border": "#2C3E50",
@@ -1105,7 +1260,13 @@
     "size": 31,
     "borderWidth": 2,
     "borderWidthSelected": 4,
-    "shadow": false,
+    "shadow": {
+      "enabled": false,
+      "color": "rgba(0, 0, 0, 0.2)",
+      "size": 8,
+      "x": 3,
+      "y": 3
+    },
     "font": {
       "size": 12,
       "color": "#2C3E50"
@@ -1115,7 +1276,7 @@
   },
   {
     "id": 25,
-    "label": "ftp://192.168.1.100/exfiltrate",
+    "label": "🔗 ftp://192.168.1.100/exfiltrate",
     "title": "<b>类型:</b> 网址 (url)<br><b>值:</b> ftp://192.168.1.100/exfiltrate<br><b>描述:</b> 数据外泄FTP端点<br><b>连接数:</b> 1",
     "color": {
       "border": "#2C3E50",
@@ -1133,7 +1294,13 @@
     "size": 31,
     "borderWidth": 2,
     "borderWidthSelected": 4,
-    "shadow": false,
+    "shadow": {
+      "enabled": false,
+      "color": "rgba(0, 0, 0, 0.2)",
+      "size": 8,
+      "x": 3,
+      "y": 3
+    },
     "font": {
       "size": 12,
       "color": "#2C3E50"
@@ -1143,7 +1310,7 @@
   },
   {
     "id": 26,
-    "label": "AS12345",
+    "label": "🏢 AS12345",
     "title": "<b>类型:</b> ASN (asn)<br><b>值:</b> AS12345<br><b>描述:</b> 恶意ASN，已知用于网络攻击<br><b>连接数:</b> 4",
     "color": {
       "border": "#2C3E50",
@@ -1161,7 +1328,13 @@
     "size": 50,
     "borderWidth": 2,
     "borderWidthSelected": 4,
-    "shadow": false,
+    "shadow": {
+      "enabled": false,
+      "color": "rgba(0, 0, 0, 0.2)",
+      "size": 8,
+      "x": 3,
+      "y": 3
+    },
     "font": {
       "size": 12,
       "color": "#2C3E50"
@@ -1171,7 +1344,7 @@
   },
   {
     "id": 27,
-    "label": "AS67890",
+    "label": "🏢 AS67890",
     "title": "<b>类型:</b> ASN (asn)<br><b>值:</b> AS67890<br><b>描述:</b> 可疑ASN<br><b>连接数:</b> 3",
     "color": {
       "border": "#2C3E50",
@@ -1189,7 +1362,13 @@
     "size": 43,
     "borderWidth": 2,
     "borderWidthSelected": 4,
-    "shadow": false,
+    "shadow": {
+      "enabled": false,
+      "color": "rgba(0, 0, 0, 0.2)",
+      "size": 8,
+      "x": 3,
+      "y": 3
+    },
     "font": {
       "size": 12,
       "color": "#2C3E50"
@@ -1199,7 +1378,7 @@
   },
   {
     "id": 29,
-    "label": "RU",
+    "label": "🌍 RU",
     "title": "<b>类型:</b> 国家 (country)<br><b>值:</b> RU<br><b>描述:</b> 俄罗斯<br><b>连接数:</b> 1",
     "color": {
       "border": "#2C3E50",
@@ -1217,7 +1396,13 @@
     "size": 31,
     "borderWidth": 2,
     "borderWidthSelected": 4,
-    "shadow": false,
+    "shadow": {
+      "enabled": false,
+      "color": "rgba(0, 0, 0, 0.2)",
+      "size": 8,
+      "x": 3,
+      "y": 3
+    },
     "font": {
       "size": 12,
       "color": "#2C3E50"
@@ -1227,7 +1412,7 @@
   },
   {
     "id": 31,
-    "label": "NL",
+    "label": "🌍 NL",
     "title": "<b>类型:</b> 国家 (country)<br><b>值:</b> NL<br><b>描述:</b> 荷兰<br><b>连接数:</b> 1",
     "color": {
       "border": "#2C3E50",
@@ -1245,7 +1430,13 @@
     "size": 31,
     "borderWidth": 2,
     "borderWidthSelected": 4,
-    "shadow": false,
+    "shadow": {
+      "enabled": false,
+      "color": "rgba(0, 0, 0, 0.2)",
+      "size": 8,
+      "x": 3,
+      "y": 3
+    },
     "font": {
       "size": 12,
       "color": "#2C3E50"

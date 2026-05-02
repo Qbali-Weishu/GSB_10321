@@ -86,6 +86,38 @@ class IOCVisualizer:
         'service': '服务',
     }
     
+    # IOC类型图标标记（用于节点标签前缀）
+    TYPE_ICONS = {
+        'domain': '🌐',
+        'ip': '📡',
+        'hash': '📄',
+        'email': '📧',
+        'url': '🔗',
+        'file': '📁',
+        'asn': '🏢',
+        'country': '🌍',
+        'mutex': '🔒',
+        'registry': '📋',
+        'process': '⚙️',
+        'service': '🔧',
+    }
+    
+    # IOC类型短标记（备选）
+    TYPE_SHORT_LABELS = {
+        'domain': '[域]',
+        'ip': '[IP]',
+        'hash': '[哈]',
+        'email': '[邮]',
+        'url': '[网]',
+        'file': '[文]',
+        'asn': '[ASN]',
+        'country': '[国]',
+        'mutex': '[锁]',
+        'registry': '[注]',
+        'process': '[进]',
+        'service': '[服]',
+    }
+    
     # 关联关系颜色映射
     RELATION_COLORS = {
         'resolves_to': '#FF4757',
@@ -202,6 +234,14 @@ class IOCVisualizer:
     def _get_type_name(self, ioc_type: str) -> str:
         """获取IOC类型中文名称"""
         return self.TYPE_NAMES.get(ioc_type, ioc_type)
+    
+    def _get_type_icon(self, ioc_type: str) -> str:
+        """获取IOC类型的图标标记"""
+        return self.TYPE_ICONS.get(ioc_type, '🔘')
+    
+    def _get_short_label(self, ioc_type: str) -> str:
+        """获取IOC类型的短标记"""
+        return self.TYPE_SHORT_LABELS.get(ioc_type, f'[{ioc_type}]')
     
     def _get_relation_color(self, relation_type: str) -> str:
         """获取关联关系对应的颜色"""
@@ -337,8 +377,9 @@ class IOCVisualizer:
             is_core = self._is_core_node(node_id)
             border_width = self._get_node_border_width(node_id)
             
-            # 标签完整显示，不截断
-            label = value
+            # 标签完整显示，不截断，添加类型图标前缀
+            type_icon = self._get_type_icon(ioc_type)
+            label = f'{type_icon} {value}'
             
             # 构建tooltip HTML
             type_name = self._get_type_name(ioc_type)
@@ -391,6 +432,28 @@ class IOCVisualizer:
                 font_config['bold'] = True
                 font_config['size'] = 13
             
+            # 构建shadow配置 - 核心节点使用金色光晕效果
+            if is_core:
+                # 核心节点：金色光晕，更大的阴影尺寸
+                shadow_config = {
+                    'enabled': True,
+                    'color': 'rgba(255, 215, 0, 0.6)',
+                    'size': 25,
+                    'x': 0,
+                    'y': 0
+                }
+                # 核心节点额外放大
+                size = int(size * 1.5)
+            else:
+                # 非核心节点：轻微阴影或无阴影
+                shadow_config = {
+                    'enabled': False,
+                    'color': 'rgba(0, 0, 0, 0.2)',
+                    'size': 8,
+                    'x': 3,
+                    'y': 3
+                }
+            
             node = {
                 'id': node_id,
                 'label': label,
@@ -400,7 +463,7 @@ class IOCVisualizer:
                 'size': size,
                 'borderWidth': border_width,
                 'borderWidthSelected': border_width + 2,
-                'shadow': is_core,
+                'shadow': shadow_config,
                 'font': font_config,
                 'isCore': is_core,
                 'degree': degree
@@ -855,57 +918,74 @@ class IOCVisualizer:
             </div>
             
             <div class="section">
-                <h3>🔷 节点形状说明</h3>
-                <div class="shape-legend">
-                    <div class="shape-example">
-                        <div class="shape-circle"></div>
+                <h3>🎯 节点类型图标说明</h3>
+                <div class="legend-grid">
+                    <div class="legend-item">
+                        <span style="font-size: 18px;">🌐</span>
+                        <span style="font-size: 12px;"><strong>domain</strong> (域名)</span>
                     </div>
-                    <span style="font-size: 12px;"><strong>圆形</strong>: 网络相关 (域名、IP、网址)</span>
+                    <div class="legend-item">
+                        <span style="font-size: 18px;">📡</span>
+                        <span style="font-size: 12px;"><strong>ip</strong> (IP地址)</span>
+                    </div>
+                    <div class="legend-item">
+                        <span style="font-size: 18px;">📄</span>
+                        <span style="font-size: 12px;"><strong>hash</strong> (哈希值)</span>
+                    </div>
+                    <div class="legend-item">
+                        <span style="font-size: 18px;">📧</span>
+                        <span style="font-size: 12px;"><strong>email</strong> (邮箱)</span>
+                    </div>
+                    <div class="legend-item">
+                        <span style="font-size: 18px;">🔗</span>
+                        <span style="font-size: 12px;"><strong>url</strong> (网址)</span>
+                    </div>
+                    <div class="legend-item">
+                        <span style="font-size: 18px;">🏢</span>
+                        <span style="font-size: 12px;"><strong>asn</strong> (自治系统号)</span>
+                    </div>
+                    <div class="legend-item">
+                        <span style="font-size: 18px;">🌍</span>
+                        <span style="font-size: 12px;"><strong>country</strong> (国家)</span>
+                    </div>
                 </div>
-                <div class="shape-legend">
-                    <div class="shape-example">
-                        <div class="shape-square"></div>
-                    </div>
-                    <span style="font-size: 12px;"><strong>方形</strong>: 文件/哈希 (样本、模块)</span>
-                </div>
-                <div class="shape-legend">
-                    <div class="shape-example">
-                        <div class="shape-diamond"></div>
-                    </div>
-                    <span style="font-size: 12px;"><strong>菱形</strong>: 身份/位置 (邮箱、ASN、国家)</span>
+                <div style="margin-top: 10px; padding: 8px; background-color: rgba(255, 215, 0, 0.1); border: 1px solid #FFD700; border-radius: 4px;">
+                    <span style="font-size: 12px; color: #B8860B;">
+                        <strong>✨ 核心节点</strong>: 金色光晕 + 较大尺寸 + 加粗边框
+                    </span>
                 </div>
             </div>
             
             <div class="section">
-                <h3>🎨 IOC类型图例</h3>
+                <h3>🎨 IOC类型颜色</h3>
                 <div class="legend-grid">
                     <div class="legend-item">
                         <div class="legend-color" style="background-color: #FF4757;"></div>
-                        <span>domain (域名)</span>
+                        <span>域名</span>
                     </div>
                     <div class="legend-item">
                         <div class="legend-color" style="background-color: #2ED573;"></div>
-                        <span>ip (IP地址)</span>
+                        <span>IP地址</span>
                     </div>
                     <div class="legend-item">
                         <div class="legend-color" style="background-color: #3742FA;"></div>
-                        <span>hash (哈希值)</span>
+                        <span>哈希值</span>
                     </div>
                     <div class="legend-item">
                         <div class="legend-color" style="background-color: #FF6B81;"></div>
-                        <span>email (邮箱)</span>
+                        <span>邮箱</span>
                     </div>
                     <div class="legend-item">
                         <div class="legend-color" style="background-color: #FFA502;"></div>
-                        <span>url (网址)</span>
+                        <span>网址</span>
                     </div>
                     <div class="legend-item">
                         <div class="legend-color" style="background-color: #26de81;"></div>
-                        <span>asn (自治系统号)</span>
+                        <span>ASN</span>
                     </div>
                     <div class="legend-item">
                         <div class="legend-color" style="background-color: #4B7BEC;"></div>
-                        <span>country (国家)</span>
+                        <span>国家</span>
                     </div>
                 </div>
             </div>
