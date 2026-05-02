@@ -1,0 +1,2652 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IOC关联情报分析图谱</title>
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/vis/4.21.0/vis.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/vis/4.21.0/vis.min.css" rel="stylesheet" type="text/css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Microsoft YaHei', 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            color: #fff;
+            min-height: 100vh;
+        }
+        #header {
+            padding: 20px 30px;
+            background: rgba(0, 0, 0, 0.4);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        #header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #00d2ff, #3a7bd5);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        #header .stats {
+            display: flex;
+            gap: 30px;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.8);
+            flex-wrap: wrap;
+        }
+        #header .stats strong {
+            color: #00d2ff;
+            font-size: 16px;
+        }
+        #main-container {
+            display: flex;
+            height: calc(100vh - 120px);
+        }
+        #network {
+            flex: 1;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
+            margin: 15px;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        #sidebar {
+            width: 340px;
+            background: rgba(0, 0, 0, 0.3);
+            margin: 15px;
+            padding: 20px;
+            border-radius: 12px;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        #sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+        #sidebar::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 3px;
+        }
+        #sidebar::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+        }
+        .section {
+            margin-bottom: 25px;
+        }
+        .section h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid rgba(0, 210, 255, 0.5);
+            color: #00d2ff;
+        }
+        #controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            padding: 10px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+        .btn:active {
+            transform: translateY(0);
+        }
+        .btn-secondary {
+            background: linear-gradient(135deg, #636E72 0%, #2D3436 100%);
+            box-shadow: 0 4px 15px rgba(99, 110, 114, 0.3);
+        }
+        #node-info {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        #node-info h4 {
+            margin-bottom: 10px;
+            color: #00d2ff;
+        }
+        #node-details {
+            font-size: 13px;
+            line-height: 1.8;
+            color: rgba(255, 255, 255, 0.9);
+            word-break: break-all;
+        }
+        .legend-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 6px;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            font-size: 12px;
+            padding: 6px 8px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+        .legend-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            margin-right: 10px;
+            border-radius: 4px;
+            flex-shrink: 0;
+            border: 1px solid rgba(0,0,0,0.2);
+        }
+        .legend-shape {
+            width: 16px;
+            height: 16px;
+            margin-right: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .core-node {
+            background: linear-gradient(135deg, rgba(255, 71, 87, 0.15), rgba(255, 215, 0, 0.1));
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #FFD700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .core-node:hover {
+            background: linear-gradient(135deg, rgba(255, 71, 87, 0.25), rgba(255, 215, 0, 0.15));
+            transform: translateX(5px);
+        }
+        .core-node .rank {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #FFD700, #FFA502);
+            color: #2C3E50;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 24px;
+            font-weight: bold;
+            font-size: 12px;
+            margin-right: 8px;
+            box-shadow: 0 2px 8px rgba(255, 215, 0, 0.4);
+        }
+        .core-node .value {
+            font-weight: 600;
+            font-size: 12px;
+            word-break: break-all;
+            color: #fff;
+        }
+        .core-node .meta {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.7);
+            margin-top: 4px;
+        }
+        .search-box {
+            margin-bottom: 15px;
+        }
+        .search-box input {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+        .search-box input:focus {
+            outline: none;
+            border-color: #00d2ff;
+            background: rgba(255, 255, 255, 0.08);
+        }
+        .search-box input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+        .highlight-info {
+            font-size: 12px;
+            color: #FFEAA7;
+            margin-top: 5px;
+            display: none;
+        }
+        .shape-legend {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+        .shape-example {
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .shape-circle {
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(135deg, #FF4757, #FF6B81);
+            border-radius: 50%;
+            border: 2px solid #2C3E50;
+        }
+        .shape-square {
+            width: 18px;
+            height: 18px;
+            background: linear-gradient(135deg, #3742FA, #5352ED);
+            border-radius: 3px;
+            border: 2px solid #2C3E50;
+        }
+        .shape-diamond {
+            width: 16px;
+            height: 16px;
+            background: linear-gradient(135deg, #FF6B81, #A55EEA);
+            transform: rotate(45deg);
+            border: 2px solid #2C3E50;
+        }
+        .core-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #FFD700, #FFA502);
+            color: #2C3E50;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: bold;
+            margin-left: 5px;
+        }
+        .toggle-label {
+            display: flex;
+            align-items: center;
+            font-size: 12px;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+        .toggle-label input {
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div id="header">
+        <h1>🔍 IOC关联情报分析图谱</h1>
+        <div class="stats">
+            <span>📊 节点数: <strong>29</strong></span>
+            <span>🔗 连接数: <strong>39</strong></span>
+            <span>⭐ 核心节点: <strong>5</strong></span>
+            <span>🕐 生成时间: <strong>2026-05-02 18:50:05</strong></span>
+            <span style="color: #2ED573;">✓ 已过滤孤立节点</span>
+        </div>
+    </div>
+    
+    <div id="main-container">
+        <div id="network"></div>
+        
+        <div id="sidebar">
+            <div class="section">
+                <h3>🔎 搜索节点</h3>
+                <div class="search-box">
+                    <input type="text" id="search-input" placeholder="输入IOC值或类型进行搜索... (Ctrl+F)">
+                    <div class="highlight-info" id="highlight-info">已高亮显示匹配节点</div>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h3>⚙️ 操作控制</h3>
+                <div id="controls">
+                    <button class="btn" onclick="resetView()">🔄 重置</button>
+                    <button class="btn" onclick="zoomIn()">🔍+</button>
+                    <button class="btn" onclick="zoomOut()">🔍-</button>
+                    <button class="btn" onclick="fitToScreen()">📐 适应</button>
+                    <button class="btn btn-secondary" onclick="togglePhysics()">⚡ 物理</button>
+                    <button class="btn btn-secondary" onclick="clearSearch()">❌ 清除</button>
+                </div>
+                <label class="toggle-label">
+                    <input type="checkbox" id="showEdgeLabels" onchange="toggleEdgeLabels(this.checked)">
+                    显示边标签
+                </label>
+            </div>
+            
+            <div class="section">
+                <h3>📋 节点详情</h3>
+                <div id="node-info">
+                    <h4>当前选中</h4>
+                    <div id="node-details">点击图中的节点查看详细信息</div>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h3>⭐ 核心节点 (Top 5)</h3>
+                <div id="core-nodes">
+                    <!-- 核心节点将通过JS动态生成 -->
+                </div>
+            </div>
+            
+            <div class="section">
+                <h3>🔷 节点形状说明</h3>
+                <div class="shape-legend">
+                    <div class="shape-example">
+                        <div class="shape-circle"></div>
+                    </div>
+                    <span style="font-size: 12px;"><strong>圆形</strong>: 网络相关 (域名、IP、网址)</span>
+                </div>
+                <div class="shape-legend">
+                    <div class="shape-example">
+                        <div class="shape-square"></div>
+                    </div>
+                    <span style="font-size: 12px;"><strong>方形</strong>: 文件/哈希 (样本、模块)</span>
+                </div>
+                <div class="shape-legend">
+                    <div class="shape-example">
+                        <div class="shape-diamond"></div>
+                    </div>
+                    <span style="font-size: 12px;"><strong>菱形</strong>: 身份/位置 (邮箱、ASN、国家)</span>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h3>🎨 IOC类型图例</h3>
+                <div class="legend-grid">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #FF4757;"></div>
+                        <span>domain (域名)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #2ED573;"></div>
+                        <span>ip (IP地址)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #3742FA;"></div>
+                        <span>hash (哈希值)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #FF6B81;"></div>
+                        <span>email (邮箱)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #FFA502;"></div>
+                        <span>url (网址)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #26de81;"></div>
+                        <span>asn (自治系统号)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #4B7BEC;"></div>
+                        <span>country (国家)</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h3>🔗 关联关系图例</h3>
+                <div class="legend-grid">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #FF4757;"></div>
+                        <span>resolves_to (解析到)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #2ED573;"></div>
+                        <span>connected_to (连接)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #FF3838;"></div>
+                        <span>c2_server (C2服务器)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #3742FA;"></div>
+                        <span>drops (释放)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #FFA502;"></div>
+                        <span>hosted_on (托管)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #26de81;"></div>
+                        <span>belongs_to_asn (属于ASN)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #4B7BEC;"></div>
+                        <span>located_in (位于)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="text/javascript">
+        var nodesData = [
+  {
+    "id": 0,
+    "label": "malicious-c2-server.com",
+    "title": "<b>类型:</b> 域名 (domain)<br><b>值:</b> malicious-c2-server.com<br><b>描述:</b> 主要C2服务器，用于远程控制<br><b>连接数:</b> 7<br><span style=\"color: #FF4757;\"><b>⚠ 核心节点</b></span>",
+    "color": {
+      "border": "#FFD700",
+      "background": "#FF4757",
+      "hover": {
+        "border": "#FF6B6B",
+        "background": "#FF4757"
+      },
+      "highlight": {
+        "border": "#FFD700",
+        "background": "#FF4757"
+      }
+    },
+    "shape": "dot",
+    "size": 89,
+    "borderWidth": 5,
+    "borderWidthSelected": 7,
+    "shadow": true,
+    "font": {
+      "size": 13,
+      "color": "#2C3E50",
+      "bold": true
+    },
+    "isCore": true,
+    "degree": 7
+  },
+  {
+    "id": 1,
+    "label": "backup-c2-domain.net",
+    "title": "<b>类型:</b> 域名 (domain)<br><b>值:</b> backup-c2-domain.net<br><b>描述:</b> 备用C2服务器<br><b>连接数:</b> 4<br><span style=\"color: #FF4757;\"><b>⚠ 核心节点</b></span>",
+    "color": {
+      "border": "#FFD700",
+      "background": "#FF4757",
+      "hover": {
+        "border": "#FF6B6B",
+        "background": "#FF4757"
+      },
+      "highlight": {
+        "border": "#FFD700",
+        "background": "#FF4757"
+      }
+    },
+    "shape": "dot",
+    "size": 65,
+    "borderWidth": 5,
+    "borderWidthSelected": 7,
+    "shadow": true,
+    "font": {
+      "size": 13,
+      "color": "#2C3E50",
+      "bold": true
+    },
+    "isCore": true,
+    "degree": 4
+  },
+  {
+    "id": 2,
+    "label": "cdn-malicious-distribution.org",
+    "title": "<b>类型:</b> 域名 (domain)<br><b>值:</b> cdn-malicious-distribution.org<br><b>描述:</b> 恶意软件分发CDN<br><b>连接数:</b> 3",
+    "color": {
+      "border": "#2C3E50",
+      "background": "#FF4757",
+      "hover": {
+        "border": "#3498DB",
+        "background": "#FF4757"
+      },
+      "highlight": {
+        "border": "#3498DB",
+        "background": "#FF4757"
+      }
+    },
+    "shape": "dot",
+    "size": 43,
+    "borderWidth": 2,
+    "borderWidthSelected": 4,
+    "shadow": false,
+    "font": {
+      "size": 12,
+      "color": "#2C3E50"
+    },
+    "isCore": false,
+    "degree": 3
+  },
+  {
+    "id": 3,
+    "label": "192.168.1.100",
+    "title": "<b>类型:</b> IP地址 (ip)<br><b>值:</b> 192.168.1.100<br><b>描述:</b> C2服务器IP，位于已知恶意IP列表<br><b>连接数:</b> 8<br><span style=\"color: #FF4757;\"><b>⚠ 核心节点</b></span>",
+    "color": {
+      "border": "#FFD700",
+      "background": "#2ED573",
+      "hover": {
+        "border": "#FF6B6B",
+        "background": "#2ED573"
+      },
+      "highlight": {
+        "border": "#FFD700",
+        "background": "#2ED573"
+      }
+    },
+    "shape": "dot",
+    "size": 97,
+    "borderWidth": 5,
+    "borderWidthSelected": 7,
+    "shadow": true,
+    "font": {
+      "size": 13,
+      "color": "#2C3E50",
+      "bold": true
+    },
+    "isCore": true,
+    "degree": 8
+  },
+  {
+    "id": 4,
+    "label": "10.0.0.55",
+    "title": "<b>类型:</b> IP地址 (ip)<br><b>值:</b> 10.0.0.55<br><b>描述:</b> 备用C2 IP<br><b>连接数:</b> 3",
+    "color": {
+      "border": "#2C3E50",
+      "background": "#2ED573",
+      "hover": {
+        "border": "#3498DB",
+        "background": "#2ED573"
+      },
+      "highlight": {
+        "border": "#3498DB",
+        "background": "#2ED573"
+      }
+    },
+    "shape": "dot",
+    "size": 43,
+    "borderWidth": 2,
+    "borderWidthSelected": 4,
+    "shadow": false,
+    "font": {
+      "size": 12,
+      "color": "#2C3E50"
+    },
+    "isCore": false,
+    "degree": 3
+  },
+  {
+    "id": 5,
+    "label": "172.16.0.88",
+    "title": "<b>类型:</b> IP地址 (ip)<br><b>值:</b> 172.16.0.88<br><b>描述:</b> 分发服务器IP<br><b>连接数:</b> 3",
+    "color": {
+      "border": "#2C3E50",
+      "background": "#2ED573",
+      "hover": {
+        "border": "#3498DB",
+        "background": "#2ED573"
+      },
+      "highlight": {
+        "border": "#3498DB",
+        "background": "#2ED573"
+      }
+    },
+    "shape": "dot",
+    "size": 43,
+    "borderWidth": 2,
+    "borderWidthSelected": 4,
+    "shadow": false,
+    "font": {
+      "size": 12,
+      "color": "#2C3E50"
+    },
+    "isCore": false,
+    "degree": 3
+  },
+  {
+    "id": 6,
+    "label": "203.0.113.42",
+    "title": "<b>类型:</b> IP地址 (ip)<br><b>值:</b> 203.0.113.42<br><b>描述:</b> Tor出口节点IP<br><b>连接数:</b> 3",
+    "color": {
+      "border": "#2C3E50",
+      "background": "#2ED573",
+      "hover": {
+        "border": "#3498DB",
+        "background": "#2ED573"
+      },
+      "highlight": {
+        "border": "#3498DB",
+        "background": "#2ED573"
+      }
+    },
+    "shape": "dot",
+    "size": 43,
+    "borderWidth": 2,
+    "borderWidthSelected": 4,
+    "shadow": false,
+    "font": {
+      "size": 12,
+      "color": "#2C3E50"
+    },
+    "isCore": false,
+    "degree": 3
+  },
+  {
+    "id": 7,
+    "label": "198.51.100.77",
+    "title": "<b>类型:</b> IP地址 (ip)<br><b>值:</b> 198.51.100.77<br><b>描述:</b> 代理服务器IP<br><b>连接数:</b> 3",
+    "color": {
+      "border": "#2C3E50",
+      "background": "#2ED573",
+      "hover": {
+        "border": "#3498DB",
+        "background": "#2ED573"
+      },
+      "highlight": {
+        "border": "#3498DB",
+        "background": "#2ED573"
+      }
+    },
+    "shape": "dot",
+    "size": 43,
+    "borderWidth": 2,
+    "borderWidthSelected": 4,
+    "shadow": false,
+    "font": {
+      "size": 12,
+      "color": "#2C3E50"
+    },
+    "isCore": false,
+    "degree": 3
+  },
+  {
+    "id": 8,
+    "label": "a1b2c3d4e5f67890abcdef1234567890123456789abcdef0123456789abcdef",
+    "title": "<b>类型:</b> 哈希值 (hash)<br><b>值:</b> a1b2c3d4e5f67890abcdef1234567890123456789abcdef0123456789abcdef<br><b>描述:</b> Emotet主程序SHA256<br><b>连接数:</b> 4<br><span style=\"color: #FF4757;\"><b>⚠ 核心节点</b></span>",
+    "color": {
+      "border": "#FFD700",
+      "background": "#3742FA",
+      "hover": {
+        "border": "#FF6B6B",
+        "background": "#3742FA"
+      },
+      "highlight": {
+        "border": "#FFD700",
+        "background": "#3742FA"
+      }
+    },
+    "shape": "square",
+    "size": 65,
+    "borderWidth": 5,
+    "borderWidthSelected": 7,
+    "shadow": true,
+    "font": {
+      "size": 13,
+      "color": "#2C3E50",
+      "bold": true
+    },
+    "isCore": true,
+    "degree": 4
+  },
+  {
+    "id": 9,
+    "label": "b2c3d4e5f67890abcdef1234567890123456789abcdef0123456789abcde0",
+    "title": "<b>类型:</b> 哈希值 (hash)<br><b>值:</b> b2c3d4e5f67890abcdef1234567890123456789abcdef0123456789abcde0<br><b>描述:</b> Emotet加载器DLL<br><b>连接数:</b> 3",
+    "color": {
+      "border": "#2C3E50",
+      "background": "#3742FA",
+      "hover": {
+        "border": "#3498DB",
+        "background": "#3742FA"
+      },
+      "highlight": {
+        "border": "#3498DB",
+        "background": "#3742FA"
+      }
+    },
+    "shape": "square",
+    "size": 43,
+    "borderWidth": 2,
+    "borderWidthSelected": 4,
+    "shadow": false,
+    "font": {
+      "size": 12,
+      "color": "#2C3E50"
+    },
+    "isCore": false,
+    "degree": 3
+  },
+  {
+    "id": 10,
+    "label": "c3d4e5f67890abcdef1234567890123456789abcdef0123456789abcdef1",
+    "title": "<b>类型:</b> 哈希值 (hash)<br><b>值:</b> c3d4e5f67890abcdef1234567890123456789abcdef0123456789abcdef1<br><b>描述:</b> TrickBot银行木马<br><b>连接数:</b> 7<br><span style=\"color: #FF4757;\"><b>⚠ 核心节点</b></span>",
+    "color": {
+      "border": "#FFD700",
+      "background": "#3742FA",
+      "hover": {
+        "border": "#FF6B6B",
+        "background": "#3742FA"
+      },
+      "highlight": {
+        "border": "#FFD700",
+        "background": "#3742FA"
+      }
+    },
+    "shape": "square",
+    "size": 89,
+    "borderWidth": 5,
+    "borderWidthSelected": 7,
+    "shadow": true,
+    "font": {
+      "size": 13,
+      "color": "#2C3E50",
+      "bold": true
+    },
+    "isCore": true,
+    "degree": 7
+  },
+  {
+    "id": 11,
+    "label": "d4e5f67890abcdef1234567890123456789abcdef0123456789abcdef2",
+    "title": "<b>类型:</b> 哈希值 (hash)<br><b>值:</b> d4e5f67890abcdef1234567890123456789abcdef0123456789abcdef2<br><b>描述:</b> 勒索软件加密器<br><b>连接数:</b> 2",
+    "color": {
+      "border": "#2C3E50",
+      "background": "#3742FA",
+      "hover": {
+        "border": "#3498DB",
+        "background": "#3742FA"
+      },
+      "highlight": {
+        "border": "#3498DB",
+        "background": "#3742FA"
+      }
+    },
+    "shape": "square",
+    "size": 37,
+    "borderWidth": 2,
+    "borderWidthSelected": 4,
+    "shadow": false,
+    "font": {
+      "size": 12,
+      "color": "#2C3E50"
+    },
+    "isCore": false,
+    "degree": 2
+  },
+  {
+    "id": 12,
+    "label": "e5f67890abcdef1234567890123456789abcdef0123456789abcdef3",
+    "title": "<b>类型:</b> 哈希值 (hash)<br><b>值:</b> e5f67890abcdef1234567890123456789abcdef0123456789abcdef3<br><b>描述:</b> 信息窃取模块<br><b>连接数:</b> 2",
+    "color": {
+      "border": "#2C3E50",
+      "background": "#3742FA",
+      "hover": {
+        "border": "#3498DB",
+        "background": "#3742FA"
+      },
+      "highlight": {
+        "border": "#3498DB",
+        "background": "#3742FA"
+      }
+    },
+    "shape": "square",
+    "size": 37,
+    "borderWidth": 2,
+    "borderWidthSelected": 4,
+    "shadow": false,
+    "font": {
+      "size": 12,
+      "color": "#2C3E50"
+    },
+    "isCore": false,
+    "degree": 2
+  },
+  {
+    "id": 13,
+    "label": "f67890abcdef1234567890123456789abcdef0123456789abcdef4",
+    "title": "<b>类型:</b> 哈希值 (hash)<br><b>值:</b> f67890abcdef1234567890123456789abcdef0123456789abcdef4<br><b>描述:</b> 键盘记录器<br><b>连接数:</b> 2",
+    "color": {
+      "border": "#2C3E50",
+      "background": "#3742FA",
+      "hover": {
+        "border": "#3498DB",
+        "background": "#3742FA"
+      },
+      "highlight": {
+        "border": "#3498DB",
+        "background": "#3742FA"
+      }
+    },
+    "shape": "square",
+    "size": 37,
+    "borderWidth": 2,
+    "borderWidthSelected": 4,
+    "shadow": false,
+    "font": {
+      "size": 12,
+      "color": "#2C3E50"
+    },
+    "isCore": false,
+    "degree": 2
+  },
+  {
+    "id": 14,
+    "label": "7890abcdef1234567890123456789abcdef0123456789abcdef5",
+    "title": "<b>类型:</b> 哈希值 (hash)<br><b>值:</b> 7890abcdef1234567890123456789abcdef0123456789abcdef5<br><b>描述:</b> 持久化模块<br><b>连接数:</b> 2",
+    "color": {
+      "border": "#2C3E50",
+      "background": "#3742FA",
+      "hover": {
+        "border": "#3498DB",
+        "background": "#3742FA"
+      },
+      "highlight": {
+        "border": "#3498DB",
+        "background": "#3742FA"
+      }
+    },
+    "shape": "square",
+    "size": 37,
+    "borderWidth": 2,
+    "borderWidthSelected": 4,
+    "shadow": false,
+    "font": {
+      "size": 12,
+      "color": "#2C3E50"
+    },
+    "isCore": false,
+    "degree": 2
+  },
+  {
+    "id": 15,
+    "label": "890abcdef1234567890123456789abcdef0123456789abcdef6",
+    "title": "<b>类型:</b> 哈希值 (hash)<br><b>值:</b> 890abcdef1234567890123456789abcdef0123456789abcdef6<br><b>描述:</b> 凭据窃取工具<br><b>连接数:</b> 2",
+    "color": {
+      "border": "#2C3E50",
+      "background": "#3742FA",
+      "hover": {
+        "border": "#3498DB",
+        "background": "#3742FA"
+      },
+      "highlight": {
+        "border": "#3498DB",
+        "background": "#3742FA"
+      }
+    },
+    "shape": "square",
+    "size": 37,
+    "borderWidth": 2,
+    "borderWidthSelected": 4,
+    "shadow": false,
+    "font": {
+      "size": 12,
+      "color": "#2C3E50"
+    },
+    "isCore": false,
+    "degree": 2
+  },
+  {
+    "id": 16,
+    "label": "admin@malicious-c2-server.com",
+    "title": "<b>类型:</b> 邮箱 (email)<br><b>值:</b> admin@malicious-c2-server.com<br><b>描述:</b> C2管理邮箱<br><b>连接数:</b> 1",
+    "color": {
+      "border": "#2C3E50",
+      "background": "#FF6B81",
+      "hover": {
+        "border": "#3498DB",
+        "background": "#FF6B81"
+      },
+      "highlight": {
+        "border": "#3498DB",
+        "background": "#FF6B81"
+      }
+    },
+    "shape": "diamond",
+    "size": 31,
+    "borderWidth": 2,
+    "borderWidthSelected": 4,
+    "shadow": false,
+    "font": {
+      "size": 12,
+      "color": "#2C3E50"
+    },
+    "isCore": false,
+    "degree": 1
+  },
+  {
+    "id": 17,
+    "label": "phishing@fake-bank-notice.com",
+    "title": "<b>类型:</b> 邮箱 (email)<br><b>值:</b> phishing@fake-bank-notice.com<br><b>描述:</b> 钓鱼邮件发送者<br><b>连接数:</b> 1",
+    "color": {
+      "border": "#2C3E50",
+      "background": "#FF6B81",
+      "hover": {
+        "border": "#3498DB",
+        "background": "#FF6B81"
+      },
+      "highlight": {
+        "border": "#3498DB",
+        "background": "#FF6B81"
+      }
+    },
+    "shape": "diamond",
+    "size": 31,
+    "borderWidth": 2,
+    "borderWidthSelected": 4,
+    "shadow": false,
+    "font": {
+      "size": 12,
+      "color": "#2C3E50"
+    },
+    "isCore": false,
+    "degree": 1
+  },
+  {
+    "id": 18,
+    "label": "support@legitimate-looking.org",
+    "title": "<b>类型:</b> 邮箱 (email)<br><b>值:</b> support@legitimate-looking.org<br><b>描述:</b> 伪装的合法支持邮箱<br><b>连接数:</b> 1",
+    "color": {
+      "border": "#2C3E50",
+      "background": "#FF6B81",
+      "hover": {
+        "border": "#3498DB",
+        "background": "#FF6B81"
+      },
+      "highlight": {
+        "border": "#3498DB",
+        "background": "#FF6B81"
+      }
+    },
+    "shape": "diamond",
+    "size": 31,
+    "borderWidth": 2,
+    "borderWidthSelected": 4,
+    "shadow": false,
+    "font": {
+      "size": 12,
+      "color": "#2C3E50"
+    },
+    "isCore": false,
+    "degree": 1
+  },
+  {
+    "id": 19,
+    "label": "hr@company-phishing.com",
+    "title": "<b>类型:</b> 邮箱 (email)<br><b>值:</b> hr@company-phishing.com<br><b>描述:</b> HR钓鱼邮件<br><b>连接数:</b> 1",
+    "color": {
+      "border": "#2C3E50",
+      "background": "#FF6B81",
+      "hover": {
+        "border": "#3498DB",
+        "background": "#FF6B81"
+      },
+      "highlight": {
+        "border": "#3498DB",
+        "background": "#FF6B81"
+      }
+    },
+    "shape": "diamond",
+    "size": 31,
+    "borderWidth": 2,
+    "borderWidthSelected": 4,
+    "shadow": false,
+    "font": {
+      "size": 12,
+      "color": "#2C3E50"
+    },
+    "isCore": false,
+    "degree": 1
+  },
+  {
+    "id": 20,
+    "label": "it-security@internal-alert.net",
+    "title": "<b>类型:</b> 邮箱 (email)<br><b>值:</b> it-security@internal-alert.net<br><b>描述:</b> IT安全钓鱼邮件<br><b>连接数:</b> 1",
+    "color": {
+      "border": "#2C3E50",
+      "background": "#FF6B81",
+      "hover": {
+        "border": "#3498DB",
+        "background": "#FF6B81"
+      },
+      "highlight": {
+        "border": "#3498DB",
+        "background": "#FF6B81"
+      }
+    },
+    "shape": "diamond",
+    "size": 31,
+    "borderWidth": 2,
+    "borderWidthSelected": 4,
+    "shadow": false,
+    "font": {
+      "size": 12,
+      "color": "#2C3E50"
+    },
+    "isCore": false,
+    "degree": 1
+  },
+  {
+    "id": 21,
+    "label": "https://malicious-c2-server.com/control",
+    "title": "<b>类型:</b> 网址 (url)<br><b>值:</b> https://malicious-c2-server.com/control<br><b>描述:</b> C2控制端点<br><b>连接数:</b> 1",
+    "color": {
+      "border": "#2C3E50",
+      "background": "#FFA502",
+      "hover": {
+        "border": "#3498DB",
+        "background": "#FFA502"
+      },
+      "highlight": {
+        "border": "#3498DB",
+        "background": "#FFA502"
+      }
+    },
+    "shape": "dot",
+    "size": 31,
+    "borderWidth": 2,
+    "borderWidthSelected": 4,
+    "shadow": false,
+    "font": {
+      "size": 12,
+      "color": "#2C3E50"
+    },
+    "isCore": false,
+    "degree": 1
+  },
+  {
+    "id": 22,
+    "label": "https://cdn-malicious-distribution.org/download/payload.exe",
+    "title": "<b>类型:</b> 网址 (url)<br><b>值:</b> https://cdn-malicious-distribution.org/download/payload.exe<br><b>描述:</b> 恶意软件下载URL<br><b>连接数:</b> 3",
+    "color": {
+      "border": "#2C3E50",
+      "background": "#FFA502",
+      "hover": {
+        "border": "#3498DB",
+        "background": "#FFA502"
+      },
+      "highlight": {
+        "border": "#3498DB",
+        "background": "#FFA502"
+      }
+    },
+    "shape": "dot",
+    "size": 43,
+    "borderWidth": 2,
+    "borderWidthSelected": 4,
+    "shadow": false,
+    "font": {
+      "size": 12,
+      "color": "#2C3E50"
+    },
+    "isCore": false,
+    "degree": 3
+  },
+  {
+    "id": 24,
+    "label": "https://backup-c2-domain.net/heartbeat",
+    "title": "<b>类型:</b> 网址 (url)<br><b>值:</b> https://backup-c2-domain.net/heartbeat<br><b>描述:</b> 心跳检查端点<br><b>连接数:</b> 1",
+    "color": {
+      "border": "#2C3E50",
+      "background": "#FFA502",
+      "hover": {
+        "border": "#3498DB",
+        "background": "#FFA502"
+      },
+      "highlight": {
+        "border": "#3498DB",
+        "background": "#FFA502"
+      }
+    },
+    "shape": "dot",
+    "size": 31,
+    "borderWidth": 2,
+    "borderWidthSelected": 4,
+    "shadow": false,
+    "font": {
+      "size": 12,
+      "color": "#2C3E50"
+    },
+    "isCore": false,
+    "degree": 1
+  },
+  {
+    "id": 25,
+    "label": "ftp://192.168.1.100/exfiltrate",
+    "title": "<b>类型:</b> 网址 (url)<br><b>值:</b> ftp://192.168.1.100/exfiltrate<br><b>描述:</b> 数据外泄FTP端点<br><b>连接数:</b> 1",
+    "color": {
+      "border": "#2C3E50",
+      "background": "#FFA502",
+      "hover": {
+        "border": "#3498DB",
+        "background": "#FFA502"
+      },
+      "highlight": {
+        "border": "#3498DB",
+        "background": "#FFA502"
+      }
+    },
+    "shape": "dot",
+    "size": 31,
+    "borderWidth": 2,
+    "borderWidthSelected": 4,
+    "shadow": false,
+    "font": {
+      "size": 12,
+      "color": "#2C3E50"
+    },
+    "isCore": false,
+    "degree": 1
+  },
+  {
+    "id": 26,
+    "label": "AS12345",
+    "title": "<b>类型:</b> ASN (asn)<br><b>值:</b> AS12345<br><b>描述:</b> 恶意ASN，已知用于网络攻击<br><b>连接数:</b> 4",
+    "color": {
+      "border": "#2C3E50",
+      "background": "#26de81",
+      "hover": {
+        "border": "#3498DB",
+        "background": "#26de81"
+      },
+      "highlight": {
+        "border": "#3498DB",
+        "background": "#26de81"
+      }
+    },
+    "shape": "diamond",
+    "size": 50,
+    "borderWidth": 2,
+    "borderWidthSelected": 4,
+    "shadow": false,
+    "font": {
+      "size": 12,
+      "color": "#2C3E50"
+    },
+    "isCore": false,
+    "degree": 4
+  },
+  {
+    "id": 27,
+    "label": "AS67890",
+    "title": "<b>类型:</b> ASN (asn)<br><b>值:</b> AS67890<br><b>描述:</b> 可疑ASN<br><b>连接数:</b> 3",
+    "color": {
+      "border": "#2C3E50",
+      "background": "#26de81",
+      "hover": {
+        "border": "#3498DB",
+        "background": "#26de81"
+      },
+      "highlight": {
+        "border": "#3498DB",
+        "background": "#26de81"
+      }
+    },
+    "shape": "diamond",
+    "size": 43,
+    "borderWidth": 2,
+    "borderWidthSelected": 4,
+    "shadow": false,
+    "font": {
+      "size": 12,
+      "color": "#2C3E50"
+    },
+    "isCore": false,
+    "degree": 3
+  },
+  {
+    "id": 29,
+    "label": "RU",
+    "title": "<b>类型:</b> 国家 (country)<br><b>值:</b> RU<br><b>描述:</b> 俄罗斯<br><b>连接数:</b> 1",
+    "color": {
+      "border": "#2C3E50",
+      "background": "#4B7BEC",
+      "hover": {
+        "border": "#3498DB",
+        "background": "#4B7BEC"
+      },
+      "highlight": {
+        "border": "#3498DB",
+        "background": "#4B7BEC"
+      }
+    },
+    "shape": "diamond",
+    "size": 31,
+    "borderWidth": 2,
+    "borderWidthSelected": 4,
+    "shadow": false,
+    "font": {
+      "size": 12,
+      "color": "#2C3E50"
+    },
+    "isCore": false,
+    "degree": 1
+  },
+  {
+    "id": 31,
+    "label": "NL",
+    "title": "<b>类型:</b> 国家 (country)<br><b>值:</b> NL<br><b>描述:</b> 荷兰<br><b>连接数:</b> 1",
+    "color": {
+      "border": "#2C3E50",
+      "background": "#4B7BEC",
+      "hover": {
+        "border": "#3498DB",
+        "background": "#4B7BEC"
+      },
+      "highlight": {
+        "border": "#3498DB",
+        "background": "#4B7BEC"
+      }
+    },
+    "shape": "diamond",
+    "size": 31,
+    "borderWidth": 2,
+    "borderWidthSelected": 4,
+    "shadow": false,
+    "font": {
+      "size": 12,
+      "color": "#2C3E50"
+    },
+    "isCore": false,
+    "degree": 1
+  }
+];
+        var edgesData = [
+  {
+    "id": 0,
+    "from": 0,
+    "to": 3,
+    "label": "",
+    "title": "<b>关系类型:</b> resolves_to<br><b>描述:</b> 主域名解析到主要C2 IP",
+    "color": {
+      "color": "#FF4757",
+      "hover": "#3498DB",
+      "highlight": "#3498DB",
+      "opacity": 0.8
+    },
+    "arrows": "to",
+    "font": {
+      "size": 0,
+      "align": "middle"
+    },
+    "smooth": {
+      "type": "continuous",
+      "forceDirection": "none"
+    },
+    "width": 2,
+    "hoverWidth": 4,
+    "selectionWidth": 4,
+    "relationType": "resolves_to"
+  },
+  {
+    "id": 1,
+    "from": 1,
+    "to": 4,
+    "label": "",
+    "title": "<b>关系类型:</b> resolves_to<br><b>描述:</b> 备用域名解析到备用C2 IP",
+    "color": {
+      "color": "#FF4757",
+      "hover": "#3498DB",
+      "highlight": "#3498DB",
+      "opacity": 0.8
+    },
+    "arrows": "to",
+    "font": {
+      "size": 0,
+      "align": "middle"
+    },
+    "smooth": {
+      "type": "continuous",
+      "forceDirection": "none"
+    },
+    "width": 2,
+    "hoverWidth": 4,
+    "selectionWidth": 4,
+    "relationType": "resolves_to"
+  },
+  {
+    "id": 2,
+    "from": 2,
+    "to": 5,
+    "label": "",
+    "title": "<b>关系类型:</b> resolves_to<br><b>描述:</b> CDN域名解析到分发服务器IP",
+    "color": {
+      "color": "#FF4757",
+      "hover": "#3498DB",
+      "highlight": "#3498DB",
+      "opacity": 0.8
+    },
+    "arrows": "to",
+    "font": {
+      "size": 0,
+      "align": "middle"
+    },
+    "smooth": {
+      "type": "continuous",
+      "forceDirection": "none"
+    },
+    "width": 2,
+    "hoverWidth": 4,
+    "selectionWidth": 4,
+    "relationType": "resolves_to"
+  },
+  {
+    "id": 3,
+    "from": 3,
+    "to": 26,
+    "label": "",
+    "title": "<b>关系类型:</b> belongs_to_asn<br><b>描述:</b> IP属于恶意ASN",
+    "color": {
+      "color": "#26de81",
+      "hover": "#3498DB",
+      "highlight": "#3498DB",
+      "opacity": 0.8
+    },
+    "arrows": "to",
+    "font": {
+      "size": 0,
+      "align": "middle"
+    },
+    "smooth": {
+      "type": "continuous",
+      "forceDirection": "none"
+    },
+    "width": 2,
+    "hoverWidth": 4,
+    "selectionWidth": 4,
+    "relationType": "belongs_to_asn"
+  },
+  {
+    "id": 4,
+    "from": 4,
+    "to": 26,
+    "label": "",
+    "title": "<b>关系类型:</b> belongs_to_asn<br><b>描述:</b> IP属于相同恶意ASN",
+    "color": {
+      "color": "#26de81",
+      "hover": "#3498DB",
+      "highlight": "#3498DB",
+      "opacity": 0.8
+    },
+    "arrows": "to",
+    "font": {
+      "size": 0,
+      "align": "middle"
+    },
+    "smooth": {
+      "type": "continuous",
+      "forceDirection": "none"
+    },
+    "width": 2,
+    "hoverWidth": 4,
+    "selectionWidth": 4,
+    "relationType": "belongs_to_asn"
+  },
+  {
+    "id": 5,
+    "from": 5,
+    "to": 27,
+    "label": "",
+    "title": "<b>关系类型:</b> belongs_to_asn<br><b>描述:</b> 分发IP属于可疑ASN",
+    "color": {
+      "color": "#26de81",
+      "hover": "#3498DB",
+      "highlight": "#3498DB",
+      "opacity": 0.8
+    },
+    "arrows": "to",
+    "font": {
+      "size": 0,
+      "align": "middle"
+    },
+    "smooth": {
+      "type": "continuous",
+      "forceDirection": "none"
+    },
+    "width": 2,
+    "hoverWidth": 4,
+    "selectionWidth": 4,
+    "relationType": "belongs_to_asn"
+  },
+  {
+    "id": 6,
+    "from": 6,
+    "to": 26,
+    "label": "",
+    "title": "<b>关系类型:</b> belongs_to_asn<br><b>描述:</b> Tor出口属于相同ASN",
+    "color": {
+      "color": "#26de81",
+      "hover": "#3498DB",
+      "highlight": "#3498DB",
+      "opacity": 0.8
+    },
+    "arrows": "to",
+    "font": {
+      "size": 0,
+      "align": "middle"
+    },
+    "smooth": {
+      "type": "continuous",
+      "forceDirection": "none"
+    },
+    "width": 2,
+    "hoverWidth": 4,
+    "selectionWidth": 4,
+    "relationType": "belongs_to_asn"
+  },
+  {
+    "id": 7,
+    "from": 7,
+    "to": 27,
+    "label": "",
+    "title": "<b>关系类型:</b> belongs_to_asn<br><b>描述:</b> 代理IP属于可疑ASN",
+    "color": {
+      "color": "#26de81",
+      "hover": "#3498DB",
+      "highlight": "#3498DB",
+      "opacity": 0.8
+    },
+    "arrows": "to",
+    "font": {
+      "size": 0,
+      "align": "middle"
+    },
+    "smooth": {
+      "type": "continuous",
+      "forceDirection": "none"
+    },
+    "width": 2,
+    "hoverWidth": 4,
+    "selectionWidth": 4,
+    "relationType": "belongs_to_asn"
+  },
+  {
+    "id": 8,
+    "from": 26,
+    "to": 29,
+    "label": "",
+    "title": "<b>关系类型:</b> located_in<br><b>描述:</b> 恶意ASN位于俄罗斯",
+    "color": {
+      "color": "#4B7BEC",
+      "hover": "#3498DB",
+      "highlight": "#3498DB",
+      "opacity": 0.8
+    },
+    "arrows": "to",
+    "font": {
+      "size": 0,
+      "align": "middle"
+    },
+    "smooth": {
+      "type": "continuous",
+      "forceDirection": "none"
+    },
+    "width": 2,
+    "hoverWidth": 4,
+    "selectionWidth": 4,
+    "relationType": "located_in"
+  },
+  {
+    "id": 9,
+    "from": 27,
+    "to": 31,
+    "label": "",
+    "title": "<b>关系类型:</b> located_in<br><b>描述:</b> 可疑ASN位于荷兰",
+    "color": {
+      "color": "#4B7BEC",
+      "hover": "#3498DB",
+      "highlight": "#3498DB",
+      "opacity": 0.8
+    },
+    "arrows": "to",
+    "font": {
+      "size": 0,
+      "align": "middle"
+    },
+    "smooth": {
+      "type": "continuous",
+      "forceDirection": "none"
+    },
+    "width": 2,
+    "hoverWidth": 4,
+    "selectionWidth": 4,
+    "relationType": "located_in"
+  },
+  {
+    "id": 10,
+    "from": 8,
+    "to": 3,
+    "label": "",
+    "title": "<b>关系类型:</b> c2_server<br><b>描述:</b> Emotet主程序连接到此C2",
+    "color": {
+      "color": "#FF3838",
+      "hover": "#3498DB",
+      "highlight": "#3498DB",
+      "opacity": 0.8
+    },
+    "arrows": "to",
+    "font": {
+      "size": 0,
+      "align": "middle"
+    },
+    "smooth": {
+      "type": "continuous",
+      "forceDirection": "none"
+    },
+    "width": 2,
+    "hoverWidth": 4,
+    "selectionWidth": 4,
+    "relationType": "c2_server"
+  },
+  {
+    "id": 11,
+    "from": 8,
+    "to": 4,
+    "label": "",
+    "title": "<b>关系类型:</b> c2_server<br><b>描述:</b> 备用C2连接",
+    "color": {
+      "color": "#FF3838",
+      "hover": "#3498DB",
+      "highlight": "#3498DB",
+      "opacity": 0.8
+    },
+    "arrows": "to",
+    "font": {
+      "size": 0,
+      "align": "middle"
+    },
+    "smooth": {
+      "type": "continuous",
+      "forceDirection": "none"
+    },
+    "width": 2,
+    "hoverWidth": 4,
+    "selectionWidth": 4,
+    "relationType": "c2_server"
+  },
+  {
+    "id": 12,
+    "from": 9,
+    "to": 0,
+    "label": "",
+    "title": "<b>关系类型:</b> downloaded_from<br><b>描述:</b> DLL从主域名下载",
+    "color": {
+      "color": "#3742FA",
+      "hover": "#3498DB",
+      "highlight": "#3498DB",
+      "opacity": 0.8
+    },
+    "arrows": "to",
+    "font": {
+      "size": 0,
+      "align": "middle"
+    },
+    "smooth": {
+      "type": "continuous",
+      "forceDirection": "none"
+    },
+    "width": 2,
+    "hoverWidth": 4,
+    "selectionWidth": 4,
+    "relationType": "downloaded_from"
+  },
+  {
+    "id": 13,
+    "from": 10,
+    "to": 3,
+    "label": "",
+    "title": "<b>关系类型:</b> communicates_with<br><b>描述:</b> TrickBot与C2通信",
+    "color": {
+      "color": "#2ED573",
+      "hover": "#3498DB",
+      "highlight": "#3498DB",
+      "opacity": 0.8
+    },
+    "arrows": "to",
+    "font": {
+      "size": 0,
+      "align": "middle"
+    },
+    "smooth": {
+      "type": "continuous",
+      "forceDirection": "none"
+    },
+    "width": 2,
+    "hoverWidth": 4,
+    "selectionWidth": 4,
+    "relationType": "communicates_with"
+  },
+  {
+    "id": 14,
+    "from": 11,
+    "to": 0,
+    "label": "",
+    "title": "<b>关系类型:</b> c2_server<br><b>描述:</b> 勒索软件使用此C2",
+    "color": {
+      "color": "#FF3838",
+      "hover": "#3498DB",
+      "highlight": "#3498DB",
+      "opacity": 0.8
+    },
+    "arrows": "to",
+    "font": {
+      "size": 0,
+      "align": "middle"
+    },
+    "smooth": {
+      "type": "continuous",
+      "forceDirection": "none"
+    },
+    "width": 2,
+    "hoverWidth": 4,
+    "selectionWidth": 4,
+    "relationType": "c2_server"
+  },
+  {
+    "id": 15,
+    "from": 12,
+    "to": 3,
+    "label": "",
+    "title": "<b>关系类型:</b> uploaded_to<br><b>描述:</b> 窃取的数据上传到此IP",
+    "color": {
+      "color": "#3742FA",
+      "hover": "#3498DB",
+      "highlight": "#3498DB",
+      "opacity": 0.8
+    },
+    "arrows": "to",
+    "font": {
+      "size": 0,
+      "align": "middle"
+    },
+    "smooth": {
+      "type": "continuous",
+      "forceDirection": "none"
+    },
+    "width": 2,
+    "hoverWidth": 4,
+    "selectionWidth": 4,
+    "relationType": "uploaded_to"
+  },
+  {
+    "id": 16,
+    "from": 13,
+    "to": 1,
+    "label": "",
+    "title": "<b>关系类型:</b> communicates_with<br><b>描述:</b> 键盘记录器与备用C2通信",
+    "color": {
+      "color": "#2ED573",
+      "hover": "#3498DB",
+      "highlight": "#3498DB",
+      "opacity": 0.8
+    },
+    "arrows": "to",
+    "font": {
+      "size": 0,
+      "align": "middle"
+    },
+    "smooth": {
+      "type": "continuous",
+      "forceDirection": "none"
+    },
+    "width": 2,
+    "hoverWidth": 4,
+    "selectionWidth": 4,
+    "relationType": "communicates_with"
+  },
+  {
+    "id": 17,
+    "from": 14,
+    "to": 0,
+    "label": "",
+    "title": "<b>关系类型:</b> drops<br><b>描述:</b> 持久化模块由主C2释放",
+    "color": {
+      "color": "#3742FA",
+      "hover": "#3498DB",
+      "highlight": "#3498DB",
+      "opacity": 0.8
+    },
+    "arrows": "to",
+    "font": {
+      "size": 0,
+      "align": "middle"
+    },
+    "smooth": {
+      "type": "continuous",
+      "forceDirection": "none"
+    },
+    "width": 2,
+    "hoverWidth": 4,
+    "selectionWidth": 4,
+    "relationType": "drops"
+  },
+  {
+    "id": 18,
+    "from": 15,
+    "to": 6,
+    "label": "",
+    "title": "<b>关系类型:</b> connected_to<br><b>描述:</b> 凭据工具通过Tor连接",
+    "color": {
+      "color": "#2ED573",
+      "hover": "#3498DB",
+      "highlight": "#3498DB",
+      "opacity": 0.8
+    },
+    "arrows": "to",
+    "font": {
+      "size": 0,
+      "align": "middle"
+    },
+    "smooth": {
+      "type": "continuous",
+      "forceDirection": "none"
+    },
+    "width": 2,
+    "hoverWidth": 4,
+    "selectionWidth": 4,
+    "relationType": "connected_to"
+  },
+  {
+    "id": 19,
+    "from": 21,
+    "to": 0,
+    "label": "",
+    "title": "<b>关系类型:</b> hosted_on<br><b>描述:</b> 控制端点托管在主域名",
+    "color": {
+      "color": "#FFA502",
+      "hover": "#3498DB",
+      "highlight": "#3498DB",
+      "opacity": 0.8
+    },
+    "arrows": "to",
+    "font": {
+      "size": 0,
+      "align": "middle"
+    },
+    "smooth": {
+      "type": "continuous",
+      "forceDirection": "none"
+    },
+    "width": 2,
+    "hoverWidth": 4,
+    "selectionWidth": 4,
+    "relationType": "hosted_on"
+  },
+  {
+    "id": 20,
+    "from": 22,
+    "to": 2,
+    "label": "",
+    "title": "<b>关系类型:</b> hosted_on<br><b>描述:</b> 下载URL托管在CDN域名",
+    "color": {
+      "color": "#FFA502",
+      "hover": "#3498DB",
+      "highlight": "#3498DB",
+      "opacity": 0.8
+    },
+    "arrows": "to",
+    "font": {
+      "size": 0,
+      "align": "middle"
+    },
+    "smooth": {
+      "type": "continuous",
+      "forceDirection": "none"
+    },
+    "width": 2,
+    "hoverWidth": 4,
+    "selectionWidth": 4,
+    "relationType": "hosted_on"
+  },
+  {
+    "id": 21,
+    "from": 24,
+    "to": 1,
+    "label": "",
+    "title": "<b>关系类型:</b> hosted_on<br><b>描述:</b> 心跳端点托管在备用域名",
+    "color": {
+      "color": "#FFA502",
+      "hover": "#3498DB",
+      "highlight": "#3498DB",
+      "opacity": 0.8
+    },
+    "arrows": "to",
+    "font": {
+      "size": 0,
+      "align": "middle"
+    },
+    "smooth": {
+      "type": "continuous",
+      "forceDirection": "none"
+    },
+    "width": 2,
+    "hoverWidth": 4,
+    "selectionWidth": 4,
+    "relationType": "hosted_on"
+  },
+  {
+    "id": 22,
+    "from": 25,
+    "to": 3,
+    "label": "",
+    "title": "<b>关系类型:</b> hosted_on<br><b>描述:</b> FTP端点在C2 IP",
+    "color": {
+      "color": "#FFA502",
+      "hover": "#3498DB",
+      "highlight": "#3498DB",
+      "opacity": 0.8
+    },
+    "arrows": "to",
+    "font": {
+      "size": 0,
+      "align": "middle"
+    },
+    "smooth": {
+      "type": "continuous",
+      "forceDirection": "none"
+    },
+    "width": 2,
+    "hoverWidth": 4,
+    "selectionWidth": 4,
+    "relationType": "hosted_on"
+  },
+  {
+    "id": 23,
+    "from": 16,
+    "to": 0,
+    "label": "",
+    "title": "<b>关系类型:</b> registered_by<br><b>描述:</b> 管理员邮箱注册了主域名",
+    "color": {
+      "color": "#A55EEA",
+      "hover": "#3498DB",
+      "highlight": "#3498DB",
+      "opacity": 0.8
+    },
+    "arrows": "to",
+    "font": {
+      "size": 0,
+      "align": "middle"
+    },
+    "smooth": {
+      "type": "continuous",
+      "forceDirection": "none"
+    },
+    "width": 2,
+    "hoverWidth": 4,
+    "selectionWidth": 4,
+    "relationType": "registered_by"
+  },
+  {
+    "id": 24,
+    "from": 17,
+    "to": 0,
+    "label": "",
+    "title": "<b>关系类型:</b> communicates_with<br><b>描述:</b> 钓鱼邮箱与C2通信",
+    "color": {
+      "color": "#2ED573",
+      "hover": "#3498DB",
+      "highlight": "#3498DB",
+      "opacity": 0.8
+    },
+    "arrows": "to",
+    "font": {
+      "size": 0,
+      "align": "middle"
+    },
+    "smooth": {
+      "type": "continuous",
+      "forceDirection": "none"
+    },
+    "width": 2,
+    "hoverWidth": 4,
+    "selectionWidth": 4,
+    "relationType": "communicates_with"
+  },
+  {
+    "id": 25,
+    "from": 18,
+    "to": 2,
+    "label": "",
+    "title": "<b>关系类型:</b> communicates_with<br><b>描述:</b> 伪装邮箱与CDN通信",
+    "color": {
+      "color": "#2ED573",
+      "hover": "#3498DB",
+      "highlight": "#3498DB",
+      "opacity": 0.8
+    },
+    "arrows": "to",
+    "font": {
+      "size": 0,
+      "align": "middle"
+    },
+    "smooth": {
+      "type": "continuous",
+      "forceDirection": "none"
+    },
+    "width": 2,
+    "hoverWidth": 4,
+    "selectionWidth": 4,
+    "relationType": "communicates_with"
+  },
+  {
+    "id": 26,
+    "from": 19,
+    "to": 1,
+    "label": "",
+    "title": "<b>关系类型:</b> communicates_with<br><b>描述:</b> HR钓鱼邮箱与备用C2通信",
+    "color": {
+      "color": "#2ED573",
+      "hover": "#3498DB",
+      "highlight": "#3498DB",
+      "opacity": 0.8
+    },
+    "arrows": "to",
+    "font": {
+      "size": 0,
+      "align": "middle"
+    },
+    "smooth": {
+      "type": "continuous",
+      "forceDirection": "none"
+    },
+    "width": 2,
+    "hoverWidth": 4,
+    "selectionWidth": 4,
+    "relationType": "communicates_with"
+  },
+  {
+    "id": 27,
+    "from": 20,
+    "to": 3,
+    "label": "",
+    "title": "<b>关系类型:</b> connected_to<br><b>描述:</b> IT钓鱼邮箱连接到C2 IP",
+    "color": {
+      "color": "#2ED573",
+      "hover": "#3498DB",
+      "highlight": "#3498DB",
+      "opacity": 0.8
+    },
+    "arrows": "to",
+    "font": {
+      "size": 0,
+      "align": "middle"
+    },
+    "smooth": {
+      "type": "continuous",
+      "forceDirection": "none"
+    },
+    "width": 2,
+    "hoverWidth": 4,
+    "selectionWidth": 4,
+    "relationType": "connected_to"
+  },
+  {
+    "id": 28,
+    "from": 8,
+    "to": 9,
+    "label": "",
+    "title": "<b>关系类型:</b> drops<br><b>描述:</b> 主程序释放加载器DLL",
+    "color": {
+      "color": "#3742FA",
+      "hover": "#3498DB",
+      "highlight": "#3498DB",
+      "opacity": 0.8
+    },
+    "arrows": "to",
+    "font": {
+      "size": 0,
+      "align": "middle"
+    },
+    "smooth": {
+      "type": "continuous",
+      "forceDirection": "none"
+    },
+    "width": 2,
+    "hoverWidth": 4,
+    "selectionWidth": 4,
+    "relationType": "drops"
+  },
+  {
+    "id": 29,
+    "from": 9,
+    "to": 10,
+    "label": "",
+    "title": "<b>关系类型:</b> drops<br><b>描述:</b> 加载器释放TrickBot",
+    "color": {
+      "color": "#3742FA",
+      "hover": "#3498DB",
+      "highlight": "#3498DB",
+      "opacity": 0.8
+    },
+    "arrows": "to",
+    "font": {
+      "size": 0,
+      "align": "middle"
+    },
+    "smooth": {
+      "type": "continuous",
+      "forceDirection": "none"
+    },
+    "width": 2,
+    "hoverWidth": 4,
+    "selectionWidth": 4,
+    "relationType": "drops"
+  },
+  {
+    "id": 30,
+    "from": 10,
+    "to": 11,
+    "label": "",
+    "title": "<b>关系类型:</b> drops<br><b>描述:</b> TrickBot释放勒索软件",
+    "color": {
+      "color": "#3742FA",
+      "hover": "#3498DB",
+      "highlight": "#3498DB",
+      "opacity": 0.8
+    },
+    "arrows": "to",
+    "font": {
+      "size": 0,
+      "align": "middle"
+    },
+    "smooth": {
+      "type": "continuous",
+      "forceDirection": "none"
+    },
+    "width": 2,
+    "hoverWidth": 4,
+    "selectionWidth": 4,
+    "relationType": "drops"
+  },
+  {
+    "id": 31,
+    "from": 10,
+    "to": 12,
+    "label": "",
+    "title": "<b>关系类型:</b> drops<br><b>描述:</b> TrickBot释放信息窃取模块",
+    "color": {
+      "color": "#3742FA",
+      "hover": "#3498DB",
+      "highlight": "#3498DB",
+      "opacity": 0.8
+    },
+    "arrows": "to",
+    "font": {
+      "size": 0,
+      "align": "middle"
+    },
+    "smooth": {
+      "type": "continuous",
+      "forceDirection": "none"
+    },
+    "width": 2,
+    "hoverWidth": 4,
+    "selectionWidth": 4,
+    "relationType": "drops"
+  },
+  {
+    "id": 32,
+    "from": 10,
+    "to": 13,
+    "label": "",
+    "title": "<b>关系类型:</b> drops<br><b>描述:</b> TrickBot释放键盘记录器",
+    "color": {
+      "color": "#3742FA",
+      "hover": "#3498DB",
+      "highlight": "#3498DB",
+      "opacity": 0.8
+    },
+    "arrows": "to",
+    "font": {
+      "size": 0,
+      "align": "middle"
+    },
+    "smooth": {
+      "type": "continuous",
+      "forceDirection": "none"
+    },
+    "width": 2,
+    "hoverWidth": 4,
+    "selectionWidth": 4,
+    "relationType": "drops"
+  },
+  {
+    "id": 33,
+    "from": 10,
+    "to": 14,
+    "label": "",
+    "title": "<b>关系类型:</b> drops<br><b>描述:</b> TrickBot释放持久化模块",
+    "color": {
+      "color": "#3742FA",
+      "hover": "#3498DB",
+      "highlight": "#3498DB",
+      "opacity": 0.8
+    },
+    "arrows": "to",
+    "font": {
+      "size": 0,
+      "align": "middle"
+    },
+    "smooth": {
+      "type": "continuous",
+      "forceDirection": "none"
+    },
+    "width": 2,
+    "hoverWidth": 4,
+    "selectionWidth": 4,
+    "relationType": "drops"
+  },
+  {
+    "id": 34,
+    "from": 10,
+    "to": 15,
+    "label": "",
+    "title": "<b>关系类型:</b> drops<br><b>描述:</b> TrickBot释放凭据工具",
+    "color": {
+      "color": "#3742FA",
+      "hover": "#3498DB",
+      "highlight": "#3498DB",
+      "opacity": 0.8
+    },
+    "arrows": "to",
+    "font": {
+      "size": 0,
+      "align": "middle"
+    },
+    "smooth": {
+      "type": "continuous",
+      "forceDirection": "none"
+    },
+    "width": 2,
+    "hoverWidth": 4,
+    "selectionWidth": 4,
+    "relationType": "drops"
+  },
+  {
+    "id": 35,
+    "from": 6,
+    "to": 7,
+    "label": "",
+    "title": "<b>关系类型:</b> connected_to<br><b>描述:</b> Tor出口通过代理连接",
+    "color": {
+      "color": "#2ED573",
+      "hover": "#3498DB",
+      "highlight": "#3498DB",
+      "opacity": 0.8
+    },
+    "arrows": "to",
+    "font": {
+      "size": 0,
+      "align": "middle"
+    },
+    "smooth": {
+      "type": "continuous",
+      "forceDirection": "none"
+    },
+    "width": 2,
+    "hoverWidth": 4,
+    "selectionWidth": 4,
+    "relationType": "connected_to"
+  },
+  {
+    "id": 36,
+    "from": 7,
+    "to": 3,
+    "label": "",
+    "title": "<b>关系类型:</b> communicates_with<br><b>描述:</b> 代理与主C2通信",
+    "color": {
+      "color": "#2ED573",
+      "hover": "#3498DB",
+      "highlight": "#3498DB",
+      "opacity": 0.8
+    },
+    "arrows": "to",
+    "font": {
+      "size": 0,
+      "align": "middle"
+    },
+    "smooth": {
+      "type": "continuous",
+      "forceDirection": "none"
+    },
+    "width": 2,
+    "hoverWidth": 4,
+    "selectionWidth": 4,
+    "relationType": "communicates_with"
+  },
+  {
+    "id": 37,
+    "from": 8,
+    "to": 22,
+    "label": "",
+    "title": "<b>关系类型:</b> downloaded_from<br><b>描述:</b> 主程序从CDN下载",
+    "color": {
+      "color": "#3742FA",
+      "hover": "#3498DB",
+      "highlight": "#3498DB",
+      "opacity": 0.8
+    },
+    "arrows": "to",
+    "font": {
+      "size": 0,
+      "align": "middle"
+    },
+    "smooth": {
+      "type": "continuous",
+      "forceDirection": "none"
+    },
+    "width": 2,
+    "hoverWidth": 4,
+    "selectionWidth": 4,
+    "relationType": "downloaded_from"
+  },
+  {
+    "id": 38,
+    "from": 22,
+    "to": 5,
+    "label": "",
+    "title": "<b>关系类型:</b> hosted_on<br><b>描述:</b> 下载URL托管在分发服务器",
+    "color": {
+      "color": "#FFA502",
+      "hover": "#3498DB",
+      "highlight": "#3498DB",
+      "opacity": 0.8
+    },
+    "arrows": "to",
+    "font": {
+      "size": 0,
+      "align": "middle"
+    },
+    "smooth": {
+      "type": "continuous",
+      "forceDirection": "none"
+    },
+    "width": 2,
+    "hoverWidth": 4,
+    "selectionWidth": 4,
+    "relationType": "hosted_on"
+  }
+];
+        var coreNodes = [
+  {
+    "id": 3,
+    "value": "192.168.1.100",
+    "type": "ip",
+    "type_name": "IP地址",
+    "degree": 8,
+    "description": "C2服务器IP，位于已知恶意IP列表",
+    "color": "#2ED573"
+  },
+  {
+    "id": 0,
+    "value": "malicious-c2-server.com",
+    "type": "domain",
+    "type_name": "域名",
+    "degree": 7,
+    "description": "主要C2服务器，用于远程控制",
+    "color": "#FF4757"
+  },
+  {
+    "id": 10,
+    "value": "c3d4e5f67890abcdef1234567890123456789abcdef0123456789abcdef1",
+    "type": "hash",
+    "type_name": "哈希值",
+    "degree": 7,
+    "description": "TrickBot银行木马",
+    "color": "#3742FA"
+  },
+  {
+    "id": 1,
+    "value": "backup-c2-domain.net",
+    "type": "domain",
+    "type_name": "域名",
+    "degree": 4,
+    "description": "备用C2服务器",
+    "color": "#FF4757"
+  },
+  {
+    "id": 8,
+    "value": "a1b2c3d4e5f67890abcdef1234567890123456789abcdef0123456789abcdef",
+    "type": "hash",
+    "type_name": "哈希值",
+    "degree": 4,
+    "description": "Emotet主程序SHA256",
+    "color": "#3742FA"
+  }
+];
+        
+        var originalNodes = JSON.parse(JSON.stringify(nodesData));
+        var originalEdges = JSON.parse(JSON.stringify(edgesData));
+        
+        var nodes = new vis.DataSet(nodesData);
+        var edges = new vis.DataSet(edgesData);
+        
+        var container = document.getElementById('network');
+        var data = {
+            nodes: nodes,
+            edges: edges
+        };
+        
+        var options = {
+            nodes: {
+                borderWidth: 2,
+                borderWidthSelected: 5,
+                shadow: {
+                    enabled: true,
+                    color: 'rgba(0,0,0,0.3)',
+                    size: 10,
+                    x: 5,
+                    y: 5
+                },
+                opacity: 1.0,
+                scaling: {
+                    min: 15,
+                    max: 80,
+                    label: {
+                        enabled: true,
+                        min: 10,
+                        max: 24,
+                        maxVisible: 30,
+                        drawThreshold: 5
+                    }
+                },
+                font: {
+                    size: 12,
+                    color: '#2C3E50',
+                    strokeWidth: 3,
+                    strokeColor: '#ffffff'
+                }
+            },
+            edges: {
+                width: 2,
+                shadow: false,
+                smooth: {
+                    type: 'continuous',
+                    forceDirection: 'none',
+                    roundness: 0.5
+                },
+                color: {
+                    opacity: 0.8
+                },
+                arrows: {
+                    to: {
+                        enabled: true,
+                        scaleFactor: 0.6
+                    }
+                },
+                font: {
+                    size: 0,
+                    align: 'middle'
+                },
+                hoverWidth: 0.5,
+                selectionWidth: 1
+            },
+            interaction: {
+                hover: true,
+                tooltipDelay: 100,
+                hideEdgesOnDrag: false,
+                hideNodesOnDrag: false,
+                navigationButtons: true,
+                keyboard: true,
+                multiselect: false
+            },
+            physics: {
+                enabled: false,
+                barnesHut: {
+                    gravitationalConstant: -4000,
+                    centralGravity: 0.5,
+                    springLength: 200,
+                    springConstant: 0.05,
+                    damping: 0.1,
+                    avoidOverlap: 0.2
+                },
+                forceAtlas2Based: {
+                    gravitationalConstant: -50,
+                    centralGravity: 0.01,
+                    springConstant: 0.08,
+                    springLength: 100,
+                    damping: 0.4
+                },
+                stabilization: {
+                    enabled: true,
+                    iterations: 500,
+                    updateInterval: 100,
+                    onlyDynamicEdges: false
+                }
+            },
+            layout: {
+                improvedLayout: true,
+                hierarchical: {
+                    enabled: false
+                }
+            }
+        };
+
+        var network = new vis.Network(container, data, options);
+        
+        function renderCoreNodes() {
+            var coreNodesDiv = document.getElementById('core-nodes');
+            var html = '';
+            coreNodes.forEach(function(node, index) {
+                html += '<div class="core-node" onclick="focusNode(' + node.id + ')">';
+                html += '<span class="rank">' + (index + 1) + '</span>';
+                html += '<span class="value">' + node.value + '</span>';
+                html += '<div class="meta">类型: ' + node.type_name + ' | 连接数: ' + node.degree + '</div>';
+                if (node.description) {
+                    html += '<div class="meta" style="margin-top: 4px;">' + node.description + '</div>';
+                }
+                html += '</div>';
+            });
+            coreNodesDiv.innerHTML = html;
+        }
+        
+        renderCoreNodes();
+        
+        function focusNode(nodeId) {
+            network.focus(nodeId, {
+                scale: 2.0,
+                animation: {
+                    duration: 1500,
+                    easingFunction: 'easeInOutQuad'
+                }
+            });
+            var event = {
+                nodes: [nodeId]
+            };
+            handleNodeClick(event);
+        }
+        
+        network.on('click', handleNodeClick);
+        
+        function handleNodeClick(params) {
+            if (params.nodes.length > 0) {
+                var nodeId = params.nodes[0];
+                var node = nodes.get(nodeId);
+                var details = document.getElementById('node-details');
+                
+                var connectedNodes = network.getConnectedNodes(nodeId);
+                var connectedEdges = network.getConnectedEdges(nodeId);
+                
+                var html = '<strong style="color: #00d2ff; font-size: 14px;">' + node.label + '</strong>';
+                if (node.isCore) {
+                    html += ' <span class="core-badge">⭐ 核心节点</span>';
+                }
+                html += '<br><br>';
+                html += '<strong>ID:</strong> ' + node.id + '<br>';
+                html += '<strong>类型:</strong> ' + (node.title ? node.title.split('类型:</b> ')[1].split('<')[0] : '未知') + '<br>';
+                html += '<strong>连接数:</strong> ' + (node.degree || connectedNodes.length) + '<br>';
+                html += '<strong>连接节点:</strong> ' + connectedNodes.length + ' 个<br>';
+                html += '<strong>连接边:</strong> ' + connectedEdges.length + ' 条<br><br>';
+                
+                if (node.title) {
+                    html += '<strong>详细信息:</strong><br>';
+                    html += node.title;
+                }
+                
+                details.innerHTML = html;
+            }
+        }
+        
+        var searchInput = document.getElementById('search-input');
+        var highlightInfo = document.getElementById('highlight-info');
+        var searchTimeout = null;
+        
+        searchInput.addEventListener('input', function() {
+            if (searchTimeout) {
+                clearTimeout(searchTimeout);
+            }
+            searchTimeout = setTimeout(performSearch, 300);
+        });
+        
+        function performSearch() {
+            var query = searchInput.value.trim().toLowerCase();
+            
+            if (!query) {
+                clearSearch();
+                return;
+            }
+            
+            var matchedNodeIds = [];
+            var updates = [];
+            
+            originalNodes.forEach(function(node) {
+                var matches = false;
+                
+                if (node.label.toLowerCase().indexOf(query) !== -1) {
+                    matches = true;
+                }
+                if (node.title && node.title.toLowerCase().indexOf(query) !== -1) {
+                    matches = true;
+                }
+                
+                if (matches) {
+                    matchedNodeIds.push(node.id);
+                    updates.push({
+                        id: node.id,
+                        color: {
+                            border: '#FFD700',
+                            background: '#FFFACD'
+                        },
+                        borderWidth: 5,
+                        shadow: true
+                    });
+                } else {
+                    updates.push({
+                        id: node.id,
+                        opacity: 0.3
+                    });
+                }
+            });
+            
+            if (matchedNodeIds.length > 0) {
+                nodes.update(updates);
+                highlightInfo.style.display = 'block';
+                highlightInfo.textContent = '找到 ' + matchedNodeIds.length + ' 个匹配节点';
+                
+                network.focus(matchedNodeIds[0], {
+                    scale: 1.5,
+                    animation: {
+                        duration: 1000
+                    }
+                });
+            } else {
+                highlightInfo.style.display = 'block';
+                highlightInfo.textContent = '未找到匹配节点';
+            }
+        }
+        
+        function clearSearch() {
+            searchInput.value = '';
+            highlightInfo.style.display = 'none';
+            
+            var updates = originalNodes.map(function(node) {
+                return {
+                    id: node.id,
+                    color: node.color,
+                    borderWidth: node.borderWidth,
+                    opacity: 1.0,
+                    shadow: node.shadow
+                };
+            });
+            nodes.update(updates);
+            fitToScreen();
+        }
+        
+        function resetView() {
+            network.fit({animation: true});
+            clearSearch();
+        }
+        
+        function zoomIn() {
+            var scale = network.getScale();
+            network.moveTo({
+                scale: scale * 1.5,
+                animation: true
+            });
+        }
+        
+        function zoomOut() {
+            var scale = network.getScale();
+            network.moveTo({
+                scale: scale * 0.7,
+                animation: true
+            });
+        }
+        
+        function fitToScreen() {
+            network.fit({
+                nodes: nodes.getIds(),
+                animation: {
+                    duration: 1000,
+                    easingFunction: 'easeInOutQuad'
+                }
+            });
+        }
+        
+        function togglePhysics() {
+            var physicsEnabled = network.physics.physicsEnabled;
+            network.setOptions({
+                physics: {
+                    enabled: !physicsEnabled
+                }
+            });
+            if (!physicsEnabled) {
+                network.startSimulation();
+            } else {
+                network.stopSimulation();
+            }
+        }
+        
+        function toggleEdgeLabels(show) {
+            var edgeUpdates = [];
+            originalEdges.forEach(function(edge) {
+                edgeUpdates.push({
+                    id: edge.id,
+                    font: {
+                        size: show ? 10 : 0,
+                        align: 'middle'
+                    },
+                    label: show ? (edge.relationType || '') : ''
+                });
+            });
+            edges.update(edgeUpdates);
+        }
+        
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                clearSearch();
+            } else if (e.key === 'f' && (e.ctrlKey || e.metaKey)) {
+                e.preventDefault();
+                searchInput.focus();
+            }
+        });
+        
+        setTimeout(function() {
+            fitToScreen();
+        }, 500);
+    </script>
+</body>
+</html>
